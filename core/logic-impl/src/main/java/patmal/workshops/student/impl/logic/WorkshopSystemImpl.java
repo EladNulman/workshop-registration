@@ -19,6 +19,7 @@ import java.util.List;
  * <ul>
  *   <li>{@link InstructorManager}, {@link StudentManager}, {@link WorkshopManager}, {@link TeamManager} -
  *       each one holds its objects and the rules about them.</li>
+ *   <li>{@link JsonExporter} - writes the data of the managers to JSON files.</li>
  * </ul>
  * The rules that are true for the whole system:
  * <ul>
@@ -40,6 +41,7 @@ public class WorkshopSystemImpl implements WorkshopSystem {
     private final StudentManager students = new StudentManager();
     private final WorkshopManager workshops = new WorkshopManager();
     private final TeamManager teams = new TeamManager(students);
+    private final JsonExporter jsonExporter = new JsonExporter(instructors, students, teams);
 
     /** The tester (and anyone else) creates the system with this public constructor without parameters. */
     public WorkshopSystemImpl() {
@@ -137,16 +139,16 @@ public class WorkshopSystemImpl implements WorkshopSystem {
 
     @Override
     public void exportInstructorsDataToJson(File targetFileName) {
-        throw new UnsupportedOperationException("Not implemented yet");
+        jsonExporter.exportInstructors(targetFileName);
     }
 
     @Override
     public void exportStudentsDataToJson(File targetFileName) {
-        throw new UnsupportedOperationException("Not implemented yet");
+        jsonExporter.exportStudents(targetFileName);
     }
 
     @Override
     public void exportTeamsDataToJson(File targetFileName) {
-        throw new UnsupportedOperationException("Not implemented yet");
+        jsonExporter.exportTeams(targetFileName);
     }
 }
