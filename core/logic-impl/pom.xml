@@ -27,5 +27,24 @@
             <groupId>patmal.workshops</groupId>
             <artifactId>logic</artifactId>
         </dependency>
+
+        <!--
+            Logging: only the Log4j API. The code here just asks for a logger and writes to it.
+            The engine that really writes the lines (log4j-core) and its configuration file
+            are chosen by the application, in the app module.
+        -->
+        <dependency>
+            <groupId>org.apache.logging.log4j</groupId>
+            <artifactId>log4j-api</artifactId>
+        </dependency>
+        <!--
+            The unit tests really run the code, so they do need a logging engine behind the API.
+            Scope "test": it is on the class path of the tests only and is not passed on to whoever uses this module.
+        -->
+        <dependency>
+            <groupId>org.apache.logging.log4j</groupId>
+            <artifactId>log4j-core</artifactId>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 </project>

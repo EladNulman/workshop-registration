@@ -32,6 +32,7 @@
         <!-- The API jars we received from the course (installed by hand, see README.md) -->
         <workshops.api.version>2.0</workshops.api.version>
         <!-- Third-party libraries -->
+        <log4j.version>2.26.1</log4j.version>
         <junit.version>6.1.3</junit.version>
         <!-- Maven plugins -->
         <maven-compiler-plugin.version>3.15.0</maven-compiler-plugin.version>
@@ -66,6 +67,18 @@
                 <groupId>patmal.workshops</groupId>
                 <artifactId>logic</artifactId>
                 <version>${workshops.api.version}</version>
+            </dependency>
+
+            <!--
+                Logging - Log4j 2. It is a family of jars (log4j-api, log4j-core, ...) that must all have the
+                same version, so we import its BOM: a pom that only manages the versions of that family.
+            -->
+            <dependency>
+                <groupId>org.apache.logging.log4j</groupId>
+                <artifactId>log4j-bom</artifactId>
+                <version>${log4j.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
             </dependency>
 
             <!-- Unit tests -->

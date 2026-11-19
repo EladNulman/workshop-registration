@@ -1,5 +1,7 @@
 package patmal.workshops.student.impl.logic;
 
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import patmal.workshops.api.model.Instructor;
 import patmal.workshops.api.model.Student;
 import patmal.workshops.api.model.Team;
@@ -17,6 +19,8 @@ import java.util.Set;
 
 /** Holds the teams of the system: creates them, gives them their ids and answers the questions about them. */
 final class TeamManager {
+    private static final Logger LOGGER = LogManager.getLogger(TeamManager.class);
+
     /** id -> team, in creation order. */
     private final Map<Integer, TeamImpl> teams = new LinkedHashMap<>();
     /** The id of the next team (not static: every system counts its own teams from 1). */
@@ -40,7 +44,7 @@ final class TeamManager {
     TeamImpl create(String name, WorkshopImpl workshop, List<String> memberIds) {
         Validation.requireNonNull(memberIds, "team members");
         if (memberIds.isEmpty()) {
-            throw new IllegalArgumentException("A team must have at least one member");
+            throw Validation.rejected("A team must have at least one member");
         }
 
         // Step 1 - check every member. Nothing is changed in this loop.
@@ -48,14 +52,14 @@ final class TeamManager {
         Set<String> seenIds = new HashSet<>();
         for (String studentId : memberIds) {
             if (!seenIds.add(studentId)) { // add returns false when the id is already in the set
-                throw new IllegalArgumentException("Student listed twice in the team: " + studentId);
+                throw Validation.rejected("Student listed twice in the team: " + studentId);
             }
             StudentImpl student = students.get(studentId);
             if (student == null) {
-                throw new IllegalArgumentException("Unknown student: " + studentId);
+                throw Validation.rejected("Unknown student: " + studentId);
             }
             if (!student.isFree()) {
-                throw new IllegalArgumentException("Student is already in a team: " + studentId);
+                throw Validation.rejected("Student is already in a team: " + studentId);
             }
             members.add(student);
         }
@@ -63,6 +67,7 @@ final class TeamManager {
         // Step 2 - everything is valid, so now it is safe to take an id and to change the students.
         TeamImpl team = new TeamImpl(nextId++, name, workshop, members);
         teams.put(team.getId(), team);
+        LOGGER.info("Team created: {} in {} with the students {}", team, workshop, memberIds);
         return team;
     }
 

@@ -1,5 +1,7 @@
 package patmal.workshops.student.impl.logic;
 
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import patmal.workshops.api.model.Workshop;
 import patmal.workshops.student.impl.model.InstructorImpl;
 import patmal.workshops.student.impl.model.WorkshopImpl;
@@ -11,6 +13,8 @@ import java.util.Map;
 
 /** Holds the workshops of the system: creates them, gives them their ids and connects them to instructors. */
 final class WorkshopManager {
+    private static final Logger LOGGER = LogManager.getLogger(WorkshopManager.class);
+
     /** id -> workshop, in creation order. */
     private final Map<Integer, WorkshopImpl> workshops = new LinkedHashMap<>();
     /**
@@ -23,6 +27,7 @@ final class WorkshopManager {
     WorkshopImpl create(String name, String description) {
         WorkshopImpl workshop = new WorkshopImpl(nextId++, name, description);
         workshops.put(workshop.getId(), workshop);
+        LOGGER.info("Workshop created: {}", workshop);
         return workshop;
     }
 
@@ -45,6 +50,7 @@ final class WorkshopManager {
     void assignInstructor(Workshop workshop, InstructorImpl instructor) {
         WorkshopImpl known = requireKnown(workshop);
         known.setInstructor(instructor);
+        LOGGER.info("{} is now taught by {}", known, instructor);
     }
 
     /**
@@ -55,7 +61,7 @@ final class WorkshopManager {
         Validation.requireNonNull(workshop, "workshop");
         WorkshopImpl known = workshops.get(workshop.getId());
         if (known != workshop) {
-            throw new IllegalArgumentException("Workshop does not belong to this system: " + workshop.getId());
+            throw Validation.rejected("Workshop does not belong to this system: " + workshop.getId());
         }
         return known;
     }

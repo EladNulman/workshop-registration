@@ -1,5 +1,7 @@
 package patmal.workshops.student.impl.logic;
 
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import patmal.workshops.api.model.Student;
 import patmal.workshops.student.impl.model.StudentImpl;
 
@@ -10,6 +12,8 @@ import java.util.Map;
 
 /** Holds the students of the system: creates them and finds them by id. */
 final class StudentManager {
+    private static final Logger LOGGER = LogManager.getLogger(StudentManager.class);
+
     /** id -> student, in creation order. */
     private final Map<String, StudentImpl> students = new LinkedHashMap<>();
 
@@ -17,10 +21,11 @@ final class StudentManager {
     StudentImpl create(String id, String name, String email) {
         Validation.requireNonNull(id, "student id");
         if (students.containsKey(id)) {
-            throw new IllegalArgumentException("Student already exists: " + id);
+            throw Validation.rejected("Student already exists: " + id);
         }
         StudentImpl student = new StudentImpl(id, name, email);
         students.put(id, student);
+        LOGGER.info("Student created: {}", student);
         return student;
     }
 
