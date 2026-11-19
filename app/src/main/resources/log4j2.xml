@@ -15,9 +15,13 @@
     <Loggers>
         <!--
             The root logger is the default for all the loggers. Level "info" shows info, warn and error lines:
-            every creation (info) and every rejected request (warn). Change it to "warn" to see only the rejections.
+            every creation (info) and every rejected request (warn).
+
+            The level is "info" unless the program was started with another one, for example
+                java -Dworkshop.log.level=warn -jar workshop-cli.jar      (only the rejected requests)
+            ${sys:NAME:-DEFAULT} means: the Java system property NAME, and DEFAULT when it is not set.
         -->
-        <Root level="info">
+        <Root level="${sys:workshop.log.level:-info}">
             <AppenderRef ref="Console"/>
         </Root>
     </Loggers>

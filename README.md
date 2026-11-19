@@ -20,7 +20,7 @@ root                  aggregator + top parent (this folder)
 
 ## One-time setup: install the course jars into the local repository
 
-The API jars are not on Maven Central, so Maven cannot download them.
+The course jars (the two API jars and the tester) are not on Maven Central, so Maven cannot download them.
 They have to be copied into the local repository (the `.m2` folder) once on every computer,
 with the `install:install-file` goal.
 
@@ -30,6 +30,8 @@ Run these commands in the root folder of the project (the folder of this file):
 mvn install:install-file "-Dfile=libs/model-2.0.jar" "-DgroupId=patmal.workshops" "-DartifactId=model" "-Dversion=2.0" "-Dpackaging=jar" "-DgeneratePom=true"
 
 mvn install:install-file "-Dfile=libs/logic-2.0.jar" "-DgroupId=patmal.workshops" "-DartifactId=logic" "-Dversion=2.0" "-Dpackaging=jar" "-DgeneratePom=true"
+
+mvn install:install-file "-Dfile=libs/workshop-tester-2.0.jar" "-DgroupId=patmal.workshops" "-DartifactId=workshop-tester" "-Dversion=2.0" "-Dpackaging=jar" "-DgeneratePom=true"
 ```
 
 Notes:
@@ -51,8 +53,12 @@ In the root folder:
 mvn clean install
 ```
 
-This compiles all the modules in the right order, runs the unit tests and builds the uber jar
-`app/target/workshop-cli.jar`: one jar with the application, our modules and all their dependencies.
+This compiles all the modules in the right order, runs the unit tests, builds the uber jar
+`app/target/workshop-cli.jar` (one jar with the application, our modules and all their dependencies)
+and finally runs the course tester.
+
+The tester is part of the build: it runs in the `verify` phase of the `app` module, and the build fails
+unless it ends with `RESULT: ALL OK`.
 
 ## Run
 
@@ -69,3 +75,13 @@ java -jar app/target/workshop-cli.jar app/src/main/resources/students.csv
 ```
 
 The log lines on the console are configured in `app/src/main/resources/log4j2.xml`.
+
+## Running the tester by hand
+
+The uber jar holds our implementation and the API classes, so the tester needs nothing else:
+
+```
+java -cp "libs/workshop-tester-2.0.jar;app/target/workshop-cli.jar" patmal.workshops.main.Main
+```
+
+On Linux / macOS use `:` instead of `;`. The result must be `RESULT: ALL OK`.

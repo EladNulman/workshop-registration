@@ -30,8 +30,9 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 
         <!-- Every version in the project is written here, exactly once. -->
-        <!-- The API jars we received from the course (installed by hand, see README.md) -->
+        <!-- The jars we received from the course (installed by hand, see README.md) -->
         <workshops.api.version>2.0</workshops.api.version>
+        <workshops.tester.version>2.0</workshops.tester.version>
         <!-- Third-party libraries -->
         <log4j.version>2.26.1</log4j.version>
         <commons-validator.version>1.11.0</commons-validator.version>
@@ -42,6 +43,7 @@
         <maven-compiler-plugin.version>3.15.0</maven-compiler-plugin.version>
         <maven-surefire-plugin.version>3.6.1</maven-surefire-plugin.version>
         <maven-assembly-plugin.version>3.8.0</maven-assembly-plugin.version>
+        <exec-maven-plugin.version>3.6.4</exec-maven-plugin.version>
     </properties>
 
     <!--
@@ -62,7 +64,7 @@
                 <version>${project.version}</version>
             </dependency>
 
-            <!-- The course API jars: interfaces only. -->
+            <!-- The course jars: interfaces only (model, logic) and the tester. -->
             <dependency>
                 <groupId>patmal.workshops</groupId>
                 <artifactId>model</artifactId>
@@ -72,6 +74,11 @@
                 <groupId>patmal.workshops</groupId>
                 <artifactId>logic</artifactId>
                 <version>${workshops.api.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>patmal.workshops</groupId>
+                <artifactId>workshop-tester</artifactId>
+                <version>${workshops.tester.version}</version>
             </dependency>
 
             <!--
@@ -145,6 +152,11 @@
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-assembly-plugin</artifactId>
                     <version>${maven-assembly-plugin.version}</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.codehaus.mojo</groupId>
+                    <artifactId>exec-maven-plugin</artifactId>
+                    <version>${exec-maven-plugin.version}</version>
                 </plugin>
             </plugins>
         </pluginManagement>

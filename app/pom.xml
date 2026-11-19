@@ -15,8 +15,9 @@
     <artifactId>app</artifactId>
 
     <properties>
-        <!-- The class that java -jar runs. -->
+        <!-- The class that java -jar runs, and the class that starts the course tester. -->
         <app.main.class>patmal.workshops.student.impl.app.Main</app.main.class>
+        <tester.main.class>patmal.workshops.main.Main</tester.main.class>
     </properties>
 
     <!-- No version is written below: all of them come from dependencyManagement in root. -->
@@ -47,6 +48,16 @@
             <groupId>org.apache.logging.log4j</groupId>
             <artifactId>log4j-core</artifactId>
             <scope>runtime</scope>
+        </dependency>
+
+        <!--
+            The course tester. Scope "test": the build needs it (it is run in the verify phase, see below),
+            but it must not be packed into the uber jar - and test dependencies never are.
+        -->
+        <dependency>
+            <groupId>patmal.workshops</groupId>
+            <artifactId>workshop-tester</artifactId>
+            <scope>test</scope>
         </dependency>
     </dependencies>
 
@@ -88,6 +99,40 @@
                         <goals>
                             <goal>single</goal>
                         </goals>
+                    </execution>
+                </executions>
+            </plugin>
+
+            <!--
+                Bonus: the build checks itself. In the verify phase (after package) the course tester is started
+                as a separate java process. It ends with a non-zero exit code when a check fails,
+                and that fails the build.
+            -->
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>run-workshop-tester</id>
+                        <phase>verify</phase>
+                        <goals>
+                            <goal>exec</goal>
+                        </goals>
+                        <configuration>
+                            <!-- The same java that runs Maven. -->
+                            <executable>${java.home}/bin/java</executable>
+                            <!-- "test" class path = our classes + all the dependencies, including the tester. -->
+                            <classpathScope>test</classpathScope>
+                            <arguments>
+                                <!-- Our own log lines are switched off for this run, so that the build output
+                                     shows the report of the tester and not hundreds of log lines (see log4j2.xml). -->
+                                <argument>-Dworkshop.log.level=off</argument>
+                                <argument>-classpath</argument>
+                                <!-- Replaced by the plugin with the class path of the scope chosen above. -->
+                                <classpath/>
+                                <argument>${tester.main.class}</argument>
+                            </arguments>
+                        </configuration>
                     </execution>
                 </executions>
             </plugin>
