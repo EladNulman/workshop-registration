@@ -25,7 +25,9 @@ import java.util.List;
  * The rules that are true for the whole system:
  * <ul>
  *   <li>An invalid request throws {@link IllegalArgumentException}. A request is checked completely before
- *       anything is changed, so a rejected request leaves the system exactly as it was.</li>
+ *       anything is changed, so a rejected request leaves the system exactly as it was.
+ *       (One exception, required by the exercise: when a line of an imported CSV file is rejected,
+ *       the students of the lines before it stay registered.)</li>
  *   <li>Looking for a key that does not exist is not an error: {@code getX(id)} returns {@code null} and
  *       {@code getStudentsOfX(id)} returns an empty list.</li>
  *   <li>Returned lists are always new lists and never {@code null}.</li>
