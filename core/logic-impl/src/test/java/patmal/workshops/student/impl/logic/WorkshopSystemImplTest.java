@@ -196,6 +196,7 @@ class WorkshopSystemImplTest {
         membersWithNull.add("s1");
         membersWithNull.add(null);
 
+        assertThrows(IllegalArgumentException.class, () -> system.createTeam(null, java, List.of("s1")));
         assertThrows(IllegalArgumentException.class, () -> system.createTeam("T", null, List.of("s1")));
         assertThrows(IllegalArgumentException.class, () -> system.createTeam("T", foreignWorkshop, List.of("s1")));
         assertThrows(IllegalArgumentException.class, () -> system.createTeam("T", java, null));
@@ -205,6 +206,7 @@ class WorkshopSystemImplTest {
         assertThrows(IllegalArgumentException.class, () -> system.createTeam("T", java, membersWithNull));
 
         assertTrue(system.getTeams().isEmpty());
+        assertEquals(2, system.getFreeStudents().size());
     }
 
     @Test

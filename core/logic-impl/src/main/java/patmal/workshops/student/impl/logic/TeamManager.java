@@ -42,6 +42,8 @@ final class TeamManager {
      * @param memberIds the ids of the students of the team
      */
     TeamImpl create(String name, WorkshopImpl workshop, List<String> memberIds) {
+        // getTeamName() == null means "a free student", so a team without a name would look like no team at all.
+        Validation.requireNonNull(name, "team name");
         Validation.requireNonNull(memberIds, "team members");
         if (memberIds.isEmpty()) {
             throw Validation.rejected("A team must have at least one member");
