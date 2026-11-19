@@ -24,8 +24,9 @@ import java.util.Map;
  * object {@code { }} and an {@link ArrayNode} is a JSON array {@code [ ]} - and Jackson turns the tree into text.
  * <p>
  * Why build the tree ourselves? Our objects point at each other in circles (a student knows its team, and the team
- * knows its students). Handing them to the library as they are would never end. Here every method writes exactly
- * the fields of the required format and only goes "down" the tree, so a cycle cannot happen.
+ * knows its students). Handing them to the library as they are does not work: it follows the circle deeper and
+ * deeper until it gives up with an error. Here every method writes exactly the fields of the required format
+ * and only goes "down" the tree, so a cycle cannot happen.
  * <p>
  * An export only reads from the managers - it never changes the system.
  */

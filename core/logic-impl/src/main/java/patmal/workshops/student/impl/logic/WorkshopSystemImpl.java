@@ -29,10 +29,11 @@ import java.util.List;
  *   <li>Looking for a key that does not exist is not an error: {@code getX(id)} returns {@code null} and
  *       {@code getStudentsOfX(id)} returns an empty list.</li>
  *   <li>Returned lists are always new lists and never {@code null}.</li>
+ *   <li>A file that cannot be read or written throws {@link java.io.UncheckedIOException}.</li>
  * </ul>
  * <p>
- * Logging: every creation is written to the log at info level by the manager that did it, and every rejected
- * request at warn level by {@link Validation#rejected}.
+ * Logging: every creation is written to the log at info level by the manager that did it, and every request
+ * that is rejected as invalid at warn level by {@link Validation#rejected}.
  * <p>
  * The managers are created here, in the object itself (not static), so every {@code WorkshopSystemImpl}
  * is a separate, empty system with its own ids.

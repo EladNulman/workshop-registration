@@ -20,8 +20,9 @@ final class Validation {
     }
 
     /**
-     * Every rejection in the module goes through this method, so every rejected operation is written to the log
-     * (at warn level) exactly once.
+     * Every request that we reject as invalid goes through this method, so each of them is written to the log
+     * (at warn level) exactly once. A file that cannot be read or written is a different case: it is not
+     * an invalid request, and it is reported with an UncheckedIOException by the class that works with the file.
      * <p>
      * The method returns the exception instead of throwing it, and the caller writes
      * {@code throw Validation.rejected(...)}. That way the compiler sees the {@code throw} at the place
