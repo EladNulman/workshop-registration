@@ -1,0 +1,82 @@
+package patmal.workshops.student.impl.logic;
+
+import org.apache.commons.csv.CSVFormat;
+import org.apache.commons.csv.CSVParser;
+import org.apache.commons.csv.CSVRecord;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+import patmal.workshops.api.model.Student;
+
+import java.io.File;
+import java.io.IOException;
+import java.io.Reader;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.List;
+
+/**
+ * Registers students from a CSV file, with the commons-csv library.
+ * <p>
+ * The file is UTF-8 text. Its first line is the header {@code id,name,email}, and every other line is one student.
+ * The library takes care of the CSV details: quoted values (a name with a comma), empty lines and line endings.
+ */
+final class StudentCsvImporter {
+    private static final Logger LOGGER = LogManager.getLogger(StudentCsvImporter.class);
+
+    /** The first line of the file must hold exactly these names, in this order. */
+    private static final List<String> HEADER = List.of("id", "name", "email");
+
+    private final StudentManager students;
+
+    StudentCsvImporter(StudentManager students) {
+        this.students = students;
+    }
+
+    /**
+     * Reads the file line by line and registers each line exactly as {@code createStudent} would.
+     * <p>
+     * The import stops at the first line that is rejected (a wrong number of values, an existing id,
+     * an invalid e-mail...) with an {@link IllegalArgumentException}. The students of the lines before it
+     * stay registered - that is the required behavior, and it is why each line is registered as soon as it is read.
+     *
+     * @return the students that were registered, in the order of the file
+     * @throws UncheckedIOException when the file cannot be read (for example, it does not exist)
+     */
+    List<Student> importStudents(File source) {
+        Validation.requireNonNull(source, "source file");
+        List<Student> imported = new ArrayList<>();
+
+        // try-with-resources: the file is closed when the block ends, also when an exception is thrown.
+        try (Reader reader = Files.newBufferedReader(source.toPath(), StandardCharsets.UTF_8);
+             CSVParser parser = CSVFormat.DEFAULT.parse(reader)) {
+
+            // A record is one line of the file, already split into its values. Empty lines are skipped.
+            Iterator<CSVRecord> records = parser.iterator();
+
+            // The first record must be the header. A file without any line fails here too.
+            if (!records.hasNext() || !HEADER.equals(records.next().toList())) {
+                throw Validation.rejected("The first line of " + source.getName() + " must be the header id,name,email");
+            }
+
+            while (records.hasNext()) {
+                CSVRecord record = records.next();
+                if (record.size() != HEADER.size()) {
+                    throw Validation.rejected("Record " + record.getRecordNumber() + " of " + source.getName()
+                            + " must have " + HEADER.size() + " values but has " + record.size());
+                }
+                // The same method that createStudent uses, so exactly the same rules apply.
+                // If it rejects the line, its exception stops the import right here.
+                imported.add(students.create(record.get(0), record.get(1), record.get(2)));
+            }
+        } catch (IOException e) {
+            // The API has no checked exception, so the IOException is wrapped in the unchecked one.
+            throw new UncheckedIOException("Cannot read the file " + source, e);
+        }
+
+        LOGGER.info("Imported {} students from {}", imported.size(), source.getAbsolutePath());
+        return imported;
+    }
+}

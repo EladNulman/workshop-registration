@@ -20,6 +20,7 @@ import java.util.List;
  *   <li>{@link InstructorManager}, {@link StudentManager}, {@link WorkshopManager}, {@link TeamManager} -
  *       each one holds its objects and the rules about them.</li>
  *   <li>{@link JsonExporter} - writes the data of the managers to JSON files.</li>
+ *   <li>{@link StudentCsvImporter} - registers students from a CSV file.</li>
  * </ul>
  * The rules that are true for the whole system:
  * <ul>
@@ -42,6 +43,7 @@ public class WorkshopSystemImpl implements WorkshopSystem {
     private final WorkshopManager workshops = new WorkshopManager();
     private final TeamManager teams = new TeamManager(students);
     private final JsonExporter jsonExporter = new JsonExporter(instructors, students, teams);
+    private final StudentCsvImporter csvImporter = new StudentCsvImporter(students);
 
     /** The tester (and anyone else) creates the system with this public constructor without parameters. */
     public WorkshopSystemImpl() {
@@ -135,7 +137,7 @@ public class WorkshopSystemImpl implements WorkshopSystem {
         return teams.getStudentsOfWorkshop(workshops.get(workshopId));
     }
 
-    // ---------------------------------------------------------------- exporting (new in API 2.0)
+    // ---------------------------------------------------------------- files (new in API 2.0)
 
     @Override
     public void exportInstructorsDataToJson(File targetFileName) {
@@ -150,5 +152,11 @@ public class WorkshopSystemImpl implements WorkshopSystem {
     @Override
     public void exportTeamsDataToJson(File targetFileName) {
         jsonExporter.exportTeams(targetFileName);
+    }
+
+    /** The bonus: the interface has a default implementation that throws, and here it is replaced by a real one. */
+    @Override
+    public List<Student> importStudentDataFromFile(File source) {
+        return csvImporter.importStudents(source);
     }
 }
