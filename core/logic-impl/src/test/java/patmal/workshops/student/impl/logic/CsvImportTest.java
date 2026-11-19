@@ -157,6 +157,23 @@ class CsvImportTest {
         assertNotNull(system.getStudent("s1"));
     }
 
+    @Test
+    void lineWithBrokenCsvSyntaxIsRejected() throws IOException {
+        File textAfterClosingQuote = csv("id,name,email\n"
+                + "s1,Alice Cohen,alice@students.edu\n"
+                + "s2,\"Bob\"x,bob@students.edu\n"
+                + "s3,Carol Dayan,carol@students.edu\n");
+        File quoteThatIsNeverClosed = csv("id,name,email\n"
+                + "s4,\"David Peretz,david@students.edu\n");
+
+        assertThrows(IllegalArgumentException.class, () -> system.importStudentDataFromFile(textAfterClosingQuote));
+        assertThrows(IllegalArgumentException.class, () -> system.importStudentDataFromFile(quoteThatIsNeverClosed));
+
+        // As with any rejected line: what came before it stays, what comes after it is not imported.
+        assertEquals(1, system.getStudents().size());
+        assertNotNull(system.getStudent("s1"));
+    }
+
     // ------------------------------------------------------------ the header
 
     @Test
@@ -191,12 +208,12 @@ class CsvImportTest {
     }
 
     @Test
-    void brokenCsvSyntaxGivesUncheckedIOException() throws IOException {
-        // A quote that is opened and never closed: the library cannot read the file as CSV at all.
-        File file = csv("id,name,email\n"
-                + "s1,\"Alice Cohen,alice@students.edu\n");
+    void fileThatIsNotUtf8GivesUncheckedIOException() throws IOException {
+        // The byte 0xEB is "e with two dots" in the old Latin-1 encoding, and is not valid UTF-8.
+        Path path = Files.createTempFile(folder, "students", ".csv");
+        Files.write(path, "id,name,email\ns1,Zo\u00eb,zoe@students.edu\n".getBytes(StandardCharsets.ISO_8859_1));
 
-        assertThrows(UncheckedIOException.class, () -> system.importStudentDataFromFile(file));
+        assertThrows(UncheckedIOException.class, () -> system.importStudentDataFromFile(path.toFile()));
 
         assertTrue(system.getStudents().isEmpty());
     }

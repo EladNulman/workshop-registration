@@ -1,5 +1,6 @@
 package patmal.workshops.student.impl.logic;
 
+import org.apache.commons.csv.CSVException;
 import org.apache.commons.csv.CSVFormat;
 import org.apache.commons.csv.CSVParser;
 import org.apache.commons.csv.CSVRecord;
@@ -39,7 +40,7 @@ final class StudentCsvImporter {
      * Reads the file line by line and registers each line exactly as {@code createStudent} would.
      * <p>
      * The import stops at the first line that is rejected (a wrong number of values, an existing id,
-     * an invalid e-mail...) with an {@link IllegalArgumentException}. The students of the lines before it
+     * an invalid e-mail, broken CSV syntax...) with an {@link IllegalArgumentException}. The students of the lines before it
      * stay registered - that is the required behavior, and it is why each line is registered as soon as it is read.
      *
      * @return the students that were registered, in the order of the file
@@ -71,8 +72,19 @@ final class StudentCsvImporter {
                 // If it rejects the line, its exception stops the import right here.
                 imported.add(students.create(record.get(0), record.get(1), record.get(2)));
             }
+        } catch (UncheckedIOException e) {
+            // The library reads the file while we loop over the records, and reports a problem
+            // it meets on the way as an UncheckedIOException. There are two different cases:
+            if (e.getCause() instanceof CSVException) {
+                // The file was read, but a line is not valid CSV (for example a quote that is never closed).
+                // That is a rejected line, like any other line with wrong content.
+                throw Validation.rejected("Invalid CSV in " + source.getName() + ": " + e.getCause().getMessage());
+            }
+            // The file itself could not be read (for example it is not UTF-8 text).
+            throw new UncheckedIOException("Cannot read the file " + source, e.getCause());
         } catch (IOException e) {
-            // The API has no checked exception, so the IOException is wrapped in the unchecked one.
+            // The file could not be opened (for example it does not exist). The API has no checked
+            // exception, so the IOException is wrapped in the unchecked one.
             throw new UncheckedIOException("Cannot read the file " + source, e);
         }
 
