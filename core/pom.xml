@@ -22,4 +22,17 @@
         <module>model-impl</module>
         <module>logic-impl</module>
     </modules>
+
+    <!--
+        What both implementation modules need: both have unit tests, so JUnit is declared once here.
+        Scope "test": available only when compiling and running the tests, never packed into a jar.
+        The version comes from dependencyManagement in root.
+    -->
+    <dependencies>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
 </project>

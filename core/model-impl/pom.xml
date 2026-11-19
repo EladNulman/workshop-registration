@@ -13,7 +13,7 @@
 
     <!--
         MODEL-IMPL - the classes implementing Person, Instructor, Student, Workshop and Team.
-        Nothing else is needed here: the model interfaces arrive from root,
+        Nothing else is needed here: the model interfaces arrive from root, JUnit arrives from core,
         and the packaging is the default one (jar).
     -->
     <artifactId>model-impl</artifactId>
