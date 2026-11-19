@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!--
+        ROOT - the top of the hierarchy. This pom plays two different roles:
+          1. Aggregator: <modules> lists the sub-projects, so one command builds all of them in the right order.
+          2. Top parent: every other pom inherits (directly or through "core") what is defined here.
+        It holds no code, which is why its packaging is "pom".
+    -->
+    <groupId>patmal.workshops.student.impl</groupId>
+    <artifactId>root</artifactId>
+    <version>1.0-SNAPSHOT</version>
+    <packaging>pom</packaging>
+
+    <!-- Aggregation: Maven works out the build order by itself (model-impl before logic-impl). -->
+    <modules>
+        <module>core</module>
+    </modules>
+
+    <properties>
+        <!-- Build settings: the API jars were compiled with Java 25, so the whole project uses Java 25. -->
+        <java.version>25</java.version>
+        <maven.compiler.source>${java.version}</maven.compiler.source>
+        <maven.compiler.target>${java.version}</maven.compiler.target>
+        <maven.compiler.release>${java.version}</maven.compiler.release>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+
+        <!-- Every version in the project is written here, exactly once. -->
+        <!-- The API jars we received from the course (installed by hand, see README.md) -->
+        <workshops.api.version>2.0</workshops.api.version>
+        <!-- Maven plugins -->
+        <maven-compiler-plugin.version>3.15.0</maven-compiler-plugin.version>
+    </properties>
+
+    <!--
+        Dependency management only DECLARES versions. Nothing is added to a module until the module
+        lists the dependency itself - and then it lists it without a version.
+    -->
+    <dependencyManagement>
+        <dependencies>
+            <!-- Our own modules: they always have the version of the project. -->
+            <dependency>
+                <groupId>${project.groupId}</groupId>
+                <artifactId>model-impl</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>${project.groupId}</groupId>
+                <artifactId>logic-impl</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+
+            <!-- The course API jars: interfaces only. -->
+            <dependency>
+                <groupId>patmal.workshops</groupId>
+                <artifactId>model</artifactId>
+                <version>${workshops.api.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>patmal.workshops</groupId>
+                <artifactId>logic</artifactId>
+                <version>${workshops.api.version}</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <!--
+        Unlike dependencyManagement, <dependencies> in a parent IS inherited: every module gets it.
+        The model interfaces are used by all our modules, so they are declared once, here.
+    -->
+    <dependencies>
+        <dependency>
+            <groupId>patmal.workshops</groupId>
+            <artifactId>model</artifactId>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <!-- The same idea for plugins: the version is fixed here, the plugin is used where it is needed. -->
+        <pluginManagement>
+            <plugins>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-compiler-plugin</artifactId>
+                    <version>${maven-compiler-plugin.version}</version>
+                </plugin>
+            </plugins>
+        </pluginManagement>
+    </build>
+</project>

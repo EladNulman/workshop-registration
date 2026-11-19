@@ -1,0 +1,7 @@
+# Maven build output of every module
+target/
+
+# The files that workshop-cli writes into the current folder
+/instructors.json
+/students.json
+/teams.json

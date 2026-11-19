@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!-- Inheritance, level 3: logic-impl -> core -> root. -->
+    <parent>
+        <groupId>patmal.workshops.student.impl</groupId>
+        <artifactId>core</artifactId>
+        <version>1.0-SNAPSHOT</version>
+    </parent>
+
+    <!-- LOGIC-IMPL - the implementation of WorkshopSystem. -->
+    <artifactId>logic-impl</artifactId>
+
+    <!-- No version is written below: all of them come from dependencyManagement in root. -->
+    <dependencies>
+        <!-- Our model classes (StudentImpl, TeamImpl, ...) -->
+        <dependency>
+            <groupId>${project.groupId}</groupId>
+            <artifactId>model-impl</artifactId>
+        </dependency>
+
+        <!-- The WorkshopSystem interface that this module implements -->
+        <dependency>
+            <groupId>patmal.workshops</groupId>
+            <artifactId>logic</artifactId>
+        </dependency>
+    </dependencies>
+</project>
