@@ -1,5 +1,6 @@
 package patmal.workshops.student.impl.logic;
 
+import org.apache.commons.validator.routines.EmailValidator;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -11,6 +12,8 @@ import org.apache.logging.log4j.Logger;
  */
 final class Validation {
     private static final Logger LOGGER = LogManager.getLogger(Validation.class);
+    /** The e-mail validator of the commons-validator library. One shared object is enough: it has no state. */
+    private static final EmailValidator EMAIL_VALIDATOR = EmailValidator.getInstance();
 
     /** A class with static methods only - no objects of it are needed. */
     private Validation() {
@@ -35,6 +38,16 @@ final class Validation {
     static void requireNonNull(Object value, String what) {
         if (value == null) {
             throw rejected(what + " must not be null");
+        }
+    }
+
+    /**
+     * An instructor or a student cannot be created with an invalid e-mail address.
+     * The decision what is a valid address is left to the library; it also answers "not valid" for {@code null}.
+     */
+    static void requireValidEmail(String email) {
+        if (!EMAIL_VALIDATOR.isValid(email)) {
+            throw rejected("Invalid e-mail address: " + email);
         }
     }
 }

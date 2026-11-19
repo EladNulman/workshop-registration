@@ -20,6 +20,7 @@ final class InstructorManager {
     /** Creates and registers a new instructor. The request is checked completely before anything is stored. */
     InstructorImpl create(String id, String name, String email) {
         Validation.requireNonNull(id, "instructor id");
+        Validation.requireValidEmail(email);
         if (instructors.containsKey(id)) {
             throw Validation.rejected("Instructor already exists: " + id);
         }

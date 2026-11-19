@@ -46,5 +46,11 @@
             <artifactId>log4j-core</artifactId>
             <scope>test</scope>
         </dependency>
+
+        <!-- E-mail validation in createStudent / createInstructor -->
+        <dependency>
+            <groupId>commons-validator</groupId>
+            <artifactId>commons-validator</artifactId>
+        </dependency>
     </dependencies>
 </project>

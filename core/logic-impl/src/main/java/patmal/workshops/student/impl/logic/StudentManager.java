@@ -20,6 +20,7 @@ final class StudentManager {
     /** Creates and registers a new student. The request is checked completely before anything is stored. */
     StudentImpl create(String id, String name, String email) {
         Validation.requireNonNull(id, "student id");
+        Validation.requireValidEmail(email);
         if (students.containsKey(id)) {
             throw Validation.rejected("Student already exists: " + id);
         }
