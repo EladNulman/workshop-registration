@@ -91,6 +91,18 @@ class CsvImportTest {
     }
 
     @Test
+    void byteOrderMarkAtTheStartOfTheFileIsIgnored() throws IOException {
+        // This is how Excel saves a "CSV UTF-8" file: an invisible mark comes before the header.
+        File file = csv("\uFEFFid,name,email\r\n"
+                + "s1,Alice Cohen,alice@students.edu\r\n");
+
+        List<Student> imported = system.importStudentDataFromFile(file);
+
+        assertEquals(1, imported.size());
+        assertEquals("s1", imported.get(0).getId());
+    }
+
+    @Test
     void fileWithOnlyTheHeaderRegistersNothing() throws IOException {
         File file = csv("id,name,email\n");
 

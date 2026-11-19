@@ -8,9 +8,9 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import patmal.workshops.api.model.Student;
 
+import java.io.BufferedReader;
 import java.io.File;
 import java.io.IOException;
-import java.io.Reader;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -29,6 +29,12 @@ final class StudentCsvImporter {
 
     /** The first line of the file must hold exactly these names, in this order. */
     private static final List<String> HEADER = List.of("id", "name", "email");
+
+    /**
+     * The "byte order mark": an invisible character that some programs (Excel, Notepad) write at the very
+     * beginning of a UTF-8 file. It is not part of the data.
+     */
+    private static final char BYTE_ORDER_MARK = '\uFEFF';
 
     private final StudentManager students;
 
@@ -51,8 +57,9 @@ final class StudentCsvImporter {
         List<Student> imported = new ArrayList<>();
 
         // try-with-resources: the file is closed when the block ends, also when an exception is thrown.
-        try (Reader reader = Files.newBufferedReader(source.toPath(), StandardCharsets.UTF_8);
-             CSVParser parser = CSVFormat.DEFAULT.parse(reader)) {
+        try (BufferedReader reader = Files.newBufferedReader(source.toPath(), StandardCharsets.UTF_8)) {
+            skipByteOrderMark(reader);
+            CSVParser parser = CSVFormat.DEFAULT.parse(reader);
 
             // A record is one line of the file, already split into its values. Empty lines are skipped.
             Iterator<CSVRecord> records = parser.iterator();
@@ -90,5 +97,16 @@ final class StudentCsvImporter {
 
         LOGGER.info("Imported {} students from {}", imported.size(), source.getAbsolutePath());
         return imported;
+    }
+
+    /**
+     * Without this, a file saved by Excel as "CSV UTF-8" would be rejected: its first value would be
+     * the byte order mark followed by "id", which is not equal to "id".
+     */
+    private static void skipByteOrderMark(BufferedReader reader) throws IOException {
+        reader.mark(1); // remember this position, so that we can come back to it
+        if (reader.read() != BYTE_ORDER_MARK) {
+            reader.reset(); // the first character is real data (or the file is empty): go back
+        }
     }
 }
