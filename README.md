@@ -14,6 +14,7 @@ root                  aggregator + top parent (this folder)
 |-- core              aggregator + parent of the implementation modules
 |   |-- model-impl    implementation of the model interfaces
 |   `-- logic-impl    implementation of WorkshopSystem
+|-- app               the command line application; builds the uber jar workshop-cli.jar
 `-- libs              the jars we received from the course
 ```
 
@@ -49,3 +50,22 @@ In the root folder:
 ```
 mvn clean install
 ```
+
+This compiles all the modules in the right order, runs the unit tests and builds the uber jar
+`app/target/workshop-cli.jar`: one jar with the application, our modules and all their dependencies.
+
+## Run
+
+```
+java -jar app/target/workshop-cli.jar
+```
+
+The application fills a system with demo data and writes `instructors.json`, `students.json` and `teams.json`
+into the current folder. The demo students are imported from a CSV file. Without arguments it is the
+`students.csv` that is packed inside the jar; another file can be given as a program argument:
+
+```
+java -jar app/target/workshop-cli.jar app/src/main/resources/students.csv
+```
+
+The log lines on the console are configured in `app/src/main/resources/log4j2.xml`.

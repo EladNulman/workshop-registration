@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!-- app inherits directly from root (it is not one of the implementation modules of core). -->
+    <parent>
+        <groupId>patmal.workshops.student.impl</groupId>
+        <artifactId>root</artifactId>
+        <version>1.0-SNAPSHOT</version>
+    </parent>
+
+    <!-- APP - the command line application "workshop-cli". It builds the uber jar. -->
+    <artifactId>app</artifactId>
+
+    <properties>
+        <!-- The class that java -jar runs. -->
+        <app.main.class>patmal.workshops.student.impl.app.Main</app.main.class>
+    </properties>
+
+    <!-- No version is written below: all of them come from dependencyManagement in root. -->
+    <dependencies>
+        <!-- Our implementation of WorkshopSystem (it brings model-impl and its libraries with it). -->
+        <dependency>
+            <groupId>${project.groupId}</groupId>
+            <artifactId>logic-impl</artifactId>
+        </dependency>
+
+        <!-- Main works with the WorkshopSystem interface. -->
+        <dependency>
+            <groupId>patmal.workshops</groupId>
+            <artifactId>logic</artifactId>
+        </dependency>
+
+        <!-- Main writes to the log through the Log4j API... -->
+        <dependency>
+            <groupId>org.apache.logging.log4j</groupId>
+            <artifactId>log4j-api</artifactId>
+        </dependency>
+        <!--
+            ...and log4j-core is the engine behind that API. No class of ours refers to it, so it is not
+            needed to compile - only to run. That is exactly the "runtime" scope.
+            Its configuration file is src/main/resources/log4j2.xml.
+        -->
+        <dependency>
+            <groupId>org.apache.logging.log4j</groupId>
+            <artifactId>log4j-core</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <!--
+                The uber jar: one jar with our classes and all the runtime dependencies unpacked into it.
+                "single" is bound to the package phase, so a normal "mvn clean install" produces
+                target/workshop-cli.jar.
+            -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-assembly-plugin</artifactId>
+                <configuration>
+                    <!-- A ready-made recipe of the plugin: my classes + every runtime dependency. -->
+                    <descriptorRefs>
+                        <descriptorRef>jar-with-dependencies</descriptorRef>
+                    </descriptorRefs>
+                    <!-- The exact file name: workshop-cli.jar, without the "-jar-with-dependencies" suffix. -->
+                    <finalName>workshop-cli</finalName>
+                    <appendAssemblyId>false</appendAssemblyId>
+                    <!-- The regular small jar (app-1.0-SNAPSHOT.jar) stays the artifact that is installed to .m2. -->
+                    <attach>false</attach>
+                    <archive>
+                        <!-- Main-Class in the manifest: this is how "java -jar" knows what to run. -->
+                        <manifest>
+                            <mainClass>${app.main.class}</mainClass>
+                        </manifest>
+                        <!-- The Log4j jars are multi-release jars; this keeps that working after they are unpacked. -->
+                        <manifestEntries>
+                            <Multi-Release>true</Multi-Release>
+                        </manifestEntries>
+                    </archive>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>build-uber-jar</id>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>single</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+</project>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    The configuration of Log4j 2 for the workshop-cli application.
+    Log4j finds this file by its name (log4j2.xml) at the root of the class path.
+    status="WARN" is about Log4j itself: it reports only its own problems (for example a mistake in this file).
+-->
+<Configuration status="WARN">
+    <Appenders>
+        <!-- An appender is a destination of log lines. Here there is one: the console. -->
+        <Console name="Console" target="SYSTEM_OUT">
+            <!-- time, level, the class that wrote the line (short name), the message -->
+            <PatternLayout pattern="%d{HH:mm:ss.SSS} %-5level %logger{1} - %msg%n"/>
+        </Console>
+    </Appenders>
+    <Loggers>
+        <!--
+            The root logger is the default for all the loggers. Level "info" shows info, warn and error lines:
+            every creation (info) and every rejected request (warn). Change it to "warn" to see only the rejections.
+        -->
+        <Root level="info">
+            <AppenderRef ref="Console"/>
+        </Root>
+    </Loggers>
+</Configuration>
