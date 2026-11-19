@@ -6,39 +6,38 @@ import patmal.workshops.api.model.Student;
 import patmal.workshops.api.model.Team;
 import patmal.workshops.api.model.Workshop;
 import patmal.workshops.student.impl.model.InstructorImpl;
-import patmal.workshops.student.impl.model.StudentImpl;
-import patmal.workshops.student.impl.model.TeamImpl;
 import patmal.workshops.student.impl.model.WorkshopImpl;
 
 import java.io.File;
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
-import java.util.Set;
 
 /**
- * In-memory implementation of {@link WorkshopSystem}.
+ * The implementation of {@link WorkshopSystem}: the single entry point of the registration system.
  * <p>
- * Design decisions:
+ * This class is intentionally thin. It holds no data and no rules of its own - every method passes the work on
+ * to the small class that is responsible for that area:
  * <ul>
- *   <li>Invalid operations throw {@link IllegalArgumentException}. Every request is fully validated before anything
- *       is changed, and ids are only taken after validation, so a rejected operation leaves the system untouched
- *       and does not consume an id.</li>
- *   <li>Lookup of an unknown key returns {@code null} for {@code getX(id)} and an empty list for
- *       {@code getStudentsOfX(id)} - never an exception.</li>
- *   <li>Returned lists are always new copies, never {@code null}.</li>
+ *   <li>{@link InstructorManager}, {@link StudentManager}, {@link WorkshopManager}, {@link TeamManager} -
+ *       each one holds its objects and the rules about them.</li>
  * </ul>
+ * The rules that are true for the whole system:
+ * <ul>
+ *   <li>An invalid request throws {@link IllegalArgumentException}. A request is checked completely before
+ *       anything is changed, so a rejected request leaves the system exactly as it was.</li>
+ *   <li>Looking for a key that does not exist is not an error: {@code getX(id)} returns {@code null} and
+ *       {@code getStudentsOfX(id)} returns an empty list.</li>
+ *   <li>Returned lists are always new lists and never {@code null}.</li>
+ * </ul>
+ * The managers are created here, in the object itself (not static), so every {@code WorkshopSystemImpl}
+ * is a separate, empty system with its own ids.
  */
 public class WorkshopSystemImpl implements WorkshopSystem {
-    private final Map<String, InstructorImpl> instructors = new LinkedHashMap<>();
-    private final Map<String, StudentImpl> students = new LinkedHashMap<>();
-    private final Map<Integer, WorkshopImpl> workshops = new LinkedHashMap<>();
-    private final Map<Integer, TeamImpl> teams = new LinkedHashMap<>();
-    private int nextWorkshopId = 1;
-    private int nextTeamId = 1;
+    private final InstructorManager instructors = new InstructorManager();
+    private final StudentManager students = new StudentManager();
+    private final WorkshopManager workshops = new WorkshopManager();
+    private final TeamManager teams = new TeamManager(students);
 
+    /** The tester (and anyone else) creates the system with this public constructor without parameters. */
     public WorkshopSystemImpl() {
     }
 
@@ -46,76 +45,37 @@ public class WorkshopSystemImpl implements WorkshopSystem {
 
     @Override
     public Instructor createInstructor(String id, String name, String email) {
-        requireNonNull(id, "instructor id");
-        if (instructors.containsKey(id)) {
-            throw new IllegalArgumentException("Instructor already exists: " + id);
-        }
-        InstructorImpl instructor = new InstructorImpl(id, name, email);
-        instructors.put(id, instructor);
-        return instructor;
+        return instructors.create(id, name, email);
     }
 
     @Override
     public Student createStudent(String id, String name, String email) {
-        requireNonNull(id, "student id");
-        if (students.containsKey(id)) {
-            throw new IllegalArgumentException("Student already exists: " + id);
-        }
-        StudentImpl student = new StudentImpl(id, name, email);
-        students.put(id, student);
-        return student;
+        return students.create(id, name, email);
     }
 
     @Override
     public Workshop createWorkshop(String name, String description) {
-        WorkshopImpl workshop = new WorkshopImpl(nextWorkshopId++, name, description);
-        workshops.put(workshop.getId(), workshop);
-        return workshop;
+        return workshops.create(name, description);
     }
 
     @Override
     public void associateWorkshopWithInstructor(Instructor instructor, Workshop workshop) {
-        InstructorImpl knownInstructor = requireKnownInstructor(instructor);
-        WorkshopImpl knownWorkshop = requireKnownWorkshop(workshop);
-        knownWorkshop.setInstructor(knownInstructor);
+        // Two managers take part: the first checks the instructor, the second checks the workshop and connects them.
+        InstructorImpl knownInstructor = instructors.requireKnown(instructor);
+        workshops.assignInstructor(workshop, knownInstructor);
     }
 
     @Override
     public Team createTeam(String name, Workshop workshop, List<String> members) {
-        WorkshopImpl knownWorkshop = requireKnownWorkshop(workshop);
-        requireNonNull(members, "team members");
-        if (members.isEmpty()) {
-            throw new IllegalArgumentException("A team must have at least one member");
-        }
-
-        // validate all the members before touching anything
-        List<StudentImpl> teamStudents = new ArrayList<>();
-        Set<String> seen = new HashSet<>();
-        for (String studentId : members) {
-            if (!seen.add(studentId)) {
-                throw new IllegalArgumentException("Student listed twice in the team: " + studentId);
-            }
-            StudentImpl student = students.get(studentId);
-            if (student == null) {
-                throw new IllegalArgumentException("Unknown student: " + studentId);
-            }
-            if (!student.isFree()) {
-                throw new IllegalArgumentException("Student is already in a team: " + studentId);
-            }
-            teamStudents.add(student);
-        }
-
-        // everything is valid - now it is safe to take an id and apply the change
-        TeamImpl team = new TeamImpl(nextTeamId++, name, knownWorkshop, teamStudents);
-        teams.put(team.getId(), team);
-        return team;
+        WorkshopImpl knownWorkshop = workshops.requireKnown(workshop);
+        return teams.create(name, knownWorkshop, members);
     }
 
     // ---------------------------------------------------------------- querying
 
     @Override
     public List<Instructor> getInstructors() {
-        return new ArrayList<>(instructors.values());
+        return instructors.getAll();
     }
 
     @Override
@@ -125,7 +85,7 @@ public class WorkshopSystemImpl implements WorkshopSystem {
 
     @Override
     public List<Student> getStudents() {
-        return new ArrayList<>(students.values());
+        return students.getAll();
     }
 
     @Override
@@ -135,7 +95,7 @@ public class WorkshopSystemImpl implements WorkshopSystem {
 
     @Override
     public List<Workshop> getWorkshops() {
-        return new ArrayList<>(workshops.values());
+        return workshops.getAll();
     }
 
     @Override
@@ -145,7 +105,7 @@ public class WorkshopSystemImpl implements WorkshopSystem {
 
     @Override
     public List<Team> getTeams() {
-        return new ArrayList<>(teams.values());
+        return teams.getAll();
     }
 
     @Override
@@ -155,43 +115,18 @@ public class WorkshopSystemImpl implements WorkshopSystem {
 
     @Override
     public List<Student> getFreeStudents() {
-        List<Student> free = new ArrayList<>();
-        for (StudentImpl student : students.values()) {
-            if (student.isFree()) {
-                free.add(student);
-            }
-        }
-        return free;
+        return students.getFree();
     }
 
     @Override
     public List<Student> getStudentsOfInstructor(String instructorId) {
-        InstructorImpl instructor = instructors.get(instructorId);
-        List<Student> result = new ArrayList<>();
-        if (instructor == null) {
-            return result;
-        }
-        for (TeamImpl team : teams.values()) {
-            if (team.getWorkshop().getInstructor() == instructor) {
-                result.addAll(team.getStudents());
-            }
-        }
-        return result;
+        // An unknown id gives null here, and the team manager answers null with an empty list.
+        return teams.getStudentsOfInstructor(instructors.get(instructorId));
     }
 
     @Override
     public List<Student> getStudentsOfWorkshop(Integer workshopId) {
-        WorkshopImpl workshop = workshops.get(workshopId);
-        List<Student> result = new ArrayList<>();
-        if (workshop == null) {
-            return result;
-        }
-        for (TeamImpl team : teams.values()) {
-            if (team.getWorkshop() == workshop) {
-                result.addAll(team.getStudents());
-            }
-        }
-        return result;
+        return teams.getStudentsOfWorkshop(workshops.get(workshopId));
     }
 
     // ---------------------------------------------------------------- exporting (new in API 2.0)
@@ -209,32 +144,5 @@ public class WorkshopSystemImpl implements WorkshopSystem {
     @Override
     public void exportTeamsDataToJson(File targetFileName) {
         throw new UnsupportedOperationException("Not implemented yet");
-    }
-
-    // ---------------------------------------------------------------- helpers
-
-    private static void requireNonNull(Object value, String what) {
-        if (value == null) {
-            throw new IllegalArgumentException(what + " must not be null");
-        }
-    }
-
-    /** The given object must be one that was created by (and is still registered in) this system. */
-    private InstructorImpl requireKnownInstructor(Instructor instructor) {
-        requireNonNull(instructor, "instructor");
-        InstructorImpl known = instructors.get(instructor.getId());
-        if (known != instructor) {
-            throw new IllegalArgumentException("Instructor does not belong to this system: " + instructor.getId());
-        }
-        return known;
-    }
-
-    private WorkshopImpl requireKnownWorkshop(Workshop workshop) {
-        requireNonNull(workshop, "workshop");
-        WorkshopImpl known = workshops.get(workshop.getId());
-        if (known != workshop) {
-            throw new IllegalArgumentException("Workshop does not belong to this system: " + workshop.getId());
-        }
-        return known;
     }
 }
