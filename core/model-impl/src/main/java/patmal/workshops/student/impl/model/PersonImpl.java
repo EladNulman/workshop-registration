@@ -2,7 +2,13 @@ package patmal.workshops.student.impl.model;
 
 import patmal.workshops.api.model.Person;
 
-/** Common base of {@link InstructorImpl} and {@link StudentImpl}. Immutable holder of the person's details. */
+/**
+ * The details that every person in the system has: id, name and e-mail.
+ * <p>
+ * It is the common base of {@link InstructorImpl} and {@link StudentImpl}, so these three fields are written once.
+ * The class is abstract because a "person" that is neither an instructor nor a student does not exist in the system.
+ * The fields are final: the details of a person never change after the creation.
+ */
 public abstract class PersonImpl implements Person {
     private final String id;
     private final String name;
@@ -29,6 +35,7 @@ public abstract class PersonImpl implements Person {
         return email;
     }
 
+    /** For log lines and debugging, for example {@code StudentImpl[s1, Alice Cohen]}. */
     @Override
     public String toString() {
         return getClass().getSimpleName() + "[" + id + ", " + name + "]";
