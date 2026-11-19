@@ -14,12 +14,6 @@
     <!-- APP - the command line application "workshop-cli". It builds the uber jar. -->
     <artifactId>app</artifactId>
 
-    <properties>
-        <!-- The class that java -jar runs, and the class that starts the course tester. -->
-        <app.main.class>patmal.workshops.student.impl.app.Main</app.main.class>
-        <tester.main.class>patmal.workshops.main.Main</tester.main.class>
-    </properties>
-
     <!-- No version is written below: all of them come from dependencyManagement in root. -->
     <dependencies>
         <!-- Our implementation of WorkshopSystem (it brings model-impl and its libraries with it). -->
@@ -84,12 +78,8 @@
                     <archive>
                         <!-- Main-Class in the manifest: this is how "java -jar" knows what to run. -->
                         <manifest>
-                            <mainClass>${app.main.class}</mainClass>
+                            <mainClass>patmal.workshops.student.impl.app.Main</mainClass>
                         </manifest>
-                        <!-- The Log4j jars are multi-release jars; this keeps that working after they are unpacked. -->
-                        <manifestEntries>
-                            <Multi-Release>true</Multi-Release>
-                        </manifestEntries>
                     </archive>
                 </configuration>
                 <executions>
@@ -130,7 +120,8 @@
                                 <argument>-classpath</argument>
                                 <!-- Replaced by the plugin with the class path of the scope chosen above. -->
                                 <classpath/>
-                                <argument>${tester.main.class}</argument>
+                                <!-- The main class of the tester. -->
+                                <argument>patmal.workshops.main.Main</argument>
                             </arguments>
                         </configuration>
                     </execution>
