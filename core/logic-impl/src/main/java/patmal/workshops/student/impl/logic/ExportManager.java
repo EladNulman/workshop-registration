@@ -5,6 +5,8 @@ import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
 import patmal.workshops.api.model.Instructor;
 import patmal.workshops.api.model.Person;
 import patmal.workshops.api.model.Student;
@@ -30,6 +32,7 @@ import java.util.Map;
  * <p>
  * An export only reads from the managers - it never changes the system.
  */
+@Component
 final class ExportManager {
     private static final Logger LOGGER = LogManager.getLogger(ExportManager.class);
 
@@ -39,6 +42,8 @@ final class ExportManager {
     private final StudentManager students;
     private final TeamManager teams;
 
+    /** The container passes in the three manager beans that the exports read from. */
+    @Autowired
     ExportManager(InstructorManager instructors, StudentManager students, TeamManager teams) {
         this.instructors = instructors;
         this.students = students;

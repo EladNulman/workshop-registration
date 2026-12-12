@@ -1,5 +1,6 @@
 package patmal.workshops.student.impl.logic;
 
+import org.springframework.stereotype.Repository;
 import patmal.workshops.student.impl.model.InstructorImpl;
 import patmal.workshops.student.impl.model.StudentImpl;
 import patmal.workshops.student.impl.model.TeamImpl;
@@ -16,9 +17,13 @@ import java.util.Map;
  * Every map is a {@link LinkedHashMap}: it finds an object by its id at once, and it remembers the order in
  * which the objects were saved, which is the order of the lists we return.
  * <p>
- * The fields are not static: every repository is a separate store, so every system has its own data and
+ * {@code @Repository} marks it as a bean (a kind of {@code @Component} for classes that store data): the container
+ * creates one object of it, and passes this same object to every manager that asks for a {@link RepositoryManager}.
+ * <p>
+ * The fields are not static: every container creates its own repository, so every system has its own data and
  * counts its own ids from 1.
  */
+@Repository
 final class InMemoryRepositoryManager implements RepositoryManager {
     private final Map<String, InstructorImpl> instructors = new LinkedHashMap<>();
     private final Map<String, StudentImpl> students = new LinkedHashMap<>();

@@ -1,5 +1,7 @@
 package patmal.workshops.student.impl.logic;
 
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
 import patmal.workshops.api.logic.WorkshopSystem;
 import patmal.workshops.api.model.Instructor;
 import patmal.workshops.api.model.Student;
@@ -12,10 +14,10 @@ import java.io.File;
 import java.util.List;
 
 /**
- * The implementation of {@link WorkshopSystem}: the single entry point of the registration system.
+ * The implementation of {@link WorkshopSystem} - the facade: the single entry point of the registration system.
  * <p>
  * This class is intentionally thin. It holds no data and no rules of its own - every method passes the work on
- * to the small class that is responsible for that area:
+ * to the manager that is responsible for that area:
  * <ul>
  *   <li>{@link InstructorManager}, {@link StudentManager}, {@link WorkshopManager}, {@link TeamManager} -
  *       each one holds the rules about its area.</li>
@@ -38,22 +40,33 @@ import java.util.List;
  * Logging: every creation is written to the log at info level by the manager that did it, and every request
  * that is rejected as invalid at warn level by {@link Validation#rejected}.
  * <p>
- * The repository and the managers are created here, in the object itself (not static), so every
- * {@code WorkshopSystemImpl} is a separate, empty system with its own ids. All the managers get the same repository.
+ * Building the system: this class, the managers and the repository are beans - the Spring container creates
+ * them and connects them (see {@link WorkshopSystemConfig}). Nobody creates them with new: the class and its
+ * constructor are not public, and the outside world gets the system from the container, as a {@link WorkshopSystem}.
+ * Every container creates its own beans, so every container holds a separate, empty system.
  */
-public class WorkshopSystemImpl implements WorkshopSystem {
-    private final RepositoryManager repository = new InMemoryRepositoryManager();
-    private final InstructorManager instructors = new InstructorManager(repository);
-    private final StudentManager students = new StudentManager(repository);
-    private final WorkshopManager workshops = new WorkshopManager(repository);
-    // The limits of the system (min / max students in a team, max students per instructor).
-    // They are written here for now; the next step moves them to a settings file.
-    private final TeamManager teams = new TeamManager(repository, 1, 3, 5);
-    private final ExportManager exportManager = new ExportManager(instructors, students, teams);
-    private final ImportManager importManager = new ImportManager(students);
+@Component
+class WorkshopSystemImpl implements WorkshopSystem {
+    private final InstructorManager instructors;
+    private final StudentManager students;
+    private final WorkshopManager workshops;
+    private final TeamManager teams;
+    private final ExportManager exportManager;
+    private final ImportManager importManager;
 
-    /** The tester (and anyone else) creates the system with this public constructor without parameters. */
-    public WorkshopSystemImpl() {
+    /**
+     * Dependency injection: the facade does not create the managers, it only declares them as parameters.
+     * The container creates every manager first (with the repository it needs) and passes them in.
+     */
+    @Autowired
+    WorkshopSystemImpl(InstructorManager instructors, StudentManager students, WorkshopManager workshops,
+                       TeamManager teams, ExportManager exportManager, ImportManager importManager) {
+        this.instructors = instructors;
+        this.students = students;
+        this.workshops = workshops;
+        this.teams = teams;
+        this.exportManager = exportManager;
+        this.importManager = importManager;
     }
 
     // ---------------------------------------------------------------- creating

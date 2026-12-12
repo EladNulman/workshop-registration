@@ -2,11 +2,12 @@ package patmal.workshops.student.impl.app;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 import patmal.workshops.api.logic.WorkshopSystem;
 import patmal.workshops.api.model.Instructor;
 import patmal.workshops.api.model.Student;
 import patmal.workshops.api.model.Workshop;
-import patmal.workshops.student.impl.logic.WorkshopSystemImpl;
+import patmal.workshops.student.impl.logic.WorkshopSystemConfig;
 
 import java.io.File;
 import java.io.IOException;
@@ -21,8 +22,8 @@ import java.util.List;
 /**
  * workshop-cli: a small command line application that shows the system at work.
  * <p>
- * It fills a new {@link WorkshopSystem} with demo data, and exports it to three JSON files in the current folder:
- * instructors.json, students.json and teams.json.
+ * It starts the Spring container, takes the {@link WorkshopSystem} from it, fills it with demo data, and exports
+ * the data to three JSON files in the current folder: instructors.json, students.json and teams.json.
  * <p>
  * The students are not created in the code - they are imported from a CSV file:
  * <pre>
@@ -40,7 +41,8 @@ public class Main {
         try {
             run(args);
         } catch (RuntimeException e) {
-            // For example: the CSV file does not exist, or one of its lines was rejected.
+            // For example: the CSV file does not exist, one of its lines was rejected,
+            // or the container could not start (for example, settings that make no sense).
             LOGGER.error("workshop-cli failed: {}", e.getMessage());
             System.exit(1); // a non-zero exit code tells whoever ran us that something went wrong
         }
@@ -48,8 +50,19 @@ public class Main {
 
     private static void run(String[] args) {
         File studentsFile = chooseStudentsFile(args);
-        WorkshopSystem system = new WorkshopSystemImpl();
 
+        // The Spring container, built from our configuration class: it creates all the beans (the repository,
+        // the managers and the facade), connects them, and reads the settings.
+        // try-with-resources closes the container at the end of the block - also when an exception is thrown.
+        try (AnnotationConfigApplicationContext context = new AnnotationConfigApplicationContext(WorkshopSystemConfig.class)) {
+            // We ask for the API type; the container finds the one bean that implements it - our facade.
+            WorkshopSystem system = context.getBean(WorkshopSystem.class);
+            runDemo(system, studentsFile);
+        }
+    }
+
+    /** Fills the system with the demo data, and exports it. */
+    private static void runDemo(WorkshopSystem system, File studentsFile) {
         // Instructors and workshops. Dana teaches two workshops (Web has no team, so the exports show
         // an empty list of teams), and Yossi teaches Databases. A team can register only to a workshop
         // that has an instructor, so every workshop here gets one.

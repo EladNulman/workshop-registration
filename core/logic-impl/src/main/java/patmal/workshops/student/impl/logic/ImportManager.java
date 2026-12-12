@@ -6,6 +6,8 @@ import org.apache.commons.csv.CSVParser;
 import org.apache.commons.csv.CSVRecord;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
 import patmal.workshops.api.model.Student;
 
 import java.io.BufferedReader;
@@ -24,6 +26,7 @@ import java.util.List;
  * The file is UTF-8 text. Its first line is the header {@code id,name,email}, and every other line is one student.
  * The library takes care of the CSV details: quoted values (a name with a comma), empty lines and line endings.
  */
+@Component
 final class ImportManager {
     private static final Logger LOGGER = LogManager.getLogger(ImportManager.class);
 
@@ -38,6 +41,8 @@ final class ImportManager {
 
     private final StudentManager students;
 
+    /** The container passes in the student manager bean: every line is registered through it. */
+    @Autowired
     ImportManager(StudentManager students) {
         this.students = students;
     }

@@ -22,6 +22,12 @@
             <artifactId>logic-impl</artifactId>
         </dependency>
 
+        <!-- Main starts the Spring container itself (AnnotationConfigApplicationContext). -->
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-context</artifactId>
+        </dependency>
+
         <!-- Main works with the WorkshopSystem interface. -->
         <dependency>
             <groupId>patmal.workshops</groupId>

@@ -2,6 +2,9 @@ package patmal.workshops.student.impl.logic;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
 import patmal.workshops.api.model.Instructor;
 import patmal.workshops.api.model.Student;
 import patmal.workshops.api.model.Team;
@@ -19,8 +22,9 @@ import java.util.Set;
  * The rules about teams: creates them and answers the questions about them. The data is kept in the repository.
  * <p>
  * The limits of the system are checked here, when a team is created: the size of a team, and the number of
- * students of one instructor.
+ * students of one instructor. The limits are settings: they are written in application.properties, not in the code.
  */
+@Component
 final class TeamManager {
     private static final Logger LOGGER = LogManager.getLogger(TeamManager.class);
 
@@ -32,7 +36,16 @@ final class TeamManager {
     /** The most students that one instructor may have, counted over all the workshops of the instructor. */
     private final int maxStudentsPerInstructor;
 
-    TeamManager(RepositoryManager repository, int minTeamSize, int maxTeamSize, int maxStudentsPerInstructor) {
+    /**
+     * The container calls this constructor. It passes in the repository bean, and for every {@code @Value} it
+     * looks up the key in its environment (application.properties). {@code ${key:default}} means: the value of
+     * the key, or the default when the key is missing. The text of the file is converted to int by the container.
+     */
+    @Autowired
+    TeamManager(RepositoryManager repository,
+                @Value("${team.min-students:1}") int minTeamSize,
+                @Value("${team.max-students:3}") int maxTeamSize,
+                @Value("${instructor.max-students:5}") int maxStudentsPerInstructor) {
         this.repository = repository;
         this.minTeamSize = minTeamSize;
         this.maxTeamSize = maxTeamSize;

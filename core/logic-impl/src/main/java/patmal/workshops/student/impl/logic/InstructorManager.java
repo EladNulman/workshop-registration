@@ -2,6 +2,8 @@ package patmal.workshops.student.impl.logic;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
 import patmal.workshops.api.model.Instructor;
 import patmal.workshops.student.impl.model.InstructorImpl;
 
@@ -9,11 +11,14 @@ import java.util.ArrayList;
 import java.util.List;
 
 /** The rules about instructors: creates them and finds them. The data itself is kept in the repository. */
+@Component
 final class InstructorManager {
     private static final Logger LOGGER = LogManager.getLogger(InstructorManager.class);
 
     private final RepositoryManager repository;
 
+    /** The container calls this constructor and passes in the repository bean. */
+    @Autowired
     InstructorManager(RepositoryManager repository) {
         this.repository = repository;
     }

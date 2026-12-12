@@ -24,5 +24,22 @@
         <Root level="${sys:workshop.log.level:-info}">
             <AppenderRef ref="Console"/>
         </Root>
+
+        <!--
+            Spring writes to the log as well (spring-jcl passes its lines to Log4j 2). The lines that show how the
+            container builds the system are at debug level, so three Spring loggers are set to "debug":
+              - the container starts and closes ("Refreshing ...", "Closing ...")
+              - every bean is created, and gets its dependencies through its constructor ("Autowiring ...")
+              - every setting is found in application.properties ("Found key 'team.max-students' ...")
+            The same system property controls them too: without it they are "debug", and
+            -Dworkshop.log.level=off switches them off together with everything else.
+            (The lines of the loggers are sent to the root's appender, the console.)
+        -->
+        <Logger name="org.springframework.context.annotation.AnnotationConfigApplicationContext"
+                level="${sys:workshop.log.level:-debug}"/>
+        <Logger name="org.springframework.beans.factory.support.DefaultListableBeanFactory"
+                level="${sys:workshop.log.level:-debug}"/>
+        <Logger name="org.springframework.core.env.PropertySourcesPropertyResolver"
+                level="${sys:workshop.log.level:-debug}"/>
     </Loggers>
 </Configuration>
