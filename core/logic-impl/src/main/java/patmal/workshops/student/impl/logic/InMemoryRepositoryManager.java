@@ -1,5 +1,8 @@
 package patmal.workshops.student.impl.logic;
 
+import jakarta.annotation.PreDestroy;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.springframework.stereotype.Repository;
 import patmal.workshops.student.impl.model.InstructorImpl;
 import patmal.workshops.student.impl.model.StudentImpl;
@@ -25,6 +28,8 @@ import java.util.Map;
  */
 @Repository
 final class InMemoryRepositoryManager implements RepositoryManager {
+    private static final Logger LOGGER = LogManager.getLogger(InMemoryRepositoryManager.class);
+
     private final Map<String, InstructorImpl> instructors = new LinkedHashMap<>();
     private final Map<String, StudentImpl> students = new LinkedHashMap<>();
     private final Map<Integer, WorkshopImpl> workshops = new LinkedHashMap<>();
@@ -34,6 +39,16 @@ final class InMemoryRepositoryManager implements RepositoryManager {
     private int nextWorkshopId = 1;
     /** The id that the next new team gets. */
     private int nextTeamId = 1;
+
+    /**
+     * Bonus: a lifecycle callback. The container calls it once, when it is closed - just before the bean ends
+     * its life. Since the data lives only in memory, this is the last moment to see what the system held.
+     */
+    @PreDestroy
+    void logContentOnClose() {
+        LOGGER.info("The container is closing. The system holds {} students, {} teams and {} workshops",
+                students.size(), teams.size(), workshops.size());
+    }
 
     // ---------------------------------------------------------------- instructors
 
