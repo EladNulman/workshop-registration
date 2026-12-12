@@ -128,7 +128,8 @@ public class Main {
 
     /**
      * Creates a team from the students at the positions {@code from} (inclusive) to {@code to} (exclusive).
-     * When the file has fewer students than that, the team is skipped instead of failing the whole demo.
+     * When the file has fewer students than that, or the system rejects the team (for example, it is bigger than
+     * the setting team.max-students allows), the team is skipped instead of failing the whole demo.
      */
     private static void createTeam(WorkshopSystem system, String name, Workshop workshop,
                                    List<Student> students, int from, int to) {
@@ -141,6 +142,10 @@ public class Main {
         for (Student student : students.subList(from, to)) {
             memberIds.add(student.getId());
         }
-        system.createTeam(name, workshop, memberIds);
+        try {
+            system.createTeam(name, workshop, memberIds);
+        } catch (IllegalArgumentException e) {
+            LOGGER.warn("Team {} was not created: {}", name, e.getMessage());
+        }
     }
 }

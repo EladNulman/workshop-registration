@@ -3,7 +3,12 @@ package patmal.workshops.student.impl.logic;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.BeanCreationException;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
+import patmal.workshops.api.logic.WorkshopSystem;
+import patmal.workshops.api.model.Workshop;
 
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -37,6 +42,26 @@ class TeamSettingsTest {
         System.setProperty("team.max-students", "three");
         try {
             assertThrows(BeanCreationException.class, () -> new AnnotationConfigApplicationContext(WorkshopSystemConfig.class));
+        } finally {
+            System.clearProperty("team.max-students");
+        }
+    }
+
+    /** Bonus: a system property changes a setting without touching any file. */
+    @Test
+    void systemPropertyWinsOverTheFile() {
+        System.setProperty("team.max-students", "2");
+        try (AnnotationConfigApplicationContext context = new AnnotationConfigApplicationContext(WorkshopSystemConfig.class)) {
+            WorkshopSystem system = context.getBean(WorkshopSystem.class);
+            Workshop java = system.createWorkshop("Java Workshop", "OOP with Java");
+            system.associateWorkshopWithInstructor(system.createInstructor("i1", "Dana Levi", "dana@univ.edu"), java);
+            system.createStudent("s1", "Alice Cohen", "alice@students.edu");
+            system.createStudent("s2", "Bob Friedman", "bob@students.edu");
+            system.createStudent("s3", "Carol Dayan", "carol@students.edu");
+
+            // The file says 3, the system property says 2 - and the system property wins.
+            assertThrows(IllegalArgumentException.class, () -> system.createTeam("Alpha", java, List.of("s1", "s2", "s3")));
+            assertEquals(2, system.createTeam("Alpha", java, List.of("s1", "s2")).getStudents().size());
         } finally {
             System.clearProperty("team.max-students");
         }
