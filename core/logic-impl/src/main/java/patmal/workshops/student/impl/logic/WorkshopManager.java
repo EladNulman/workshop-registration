@@ -7,38 +7,34 @@ import patmal.workshops.student.impl.model.InstructorImpl;
 import patmal.workshops.student.impl.model.WorkshopImpl;
 
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 
-/** Holds the workshops of the system: creates them, gives them their ids and connects them to instructors. */
+/** The rules about workshops: creates them and connects them to instructors. The data is kept in the repository. */
 final class WorkshopManager {
     private static final Logger LOGGER = LogManager.getLogger(WorkshopManager.class);
 
-    /** id -> workshop, in creation order. */
-    private final Map<Integer, WorkshopImpl> workshops = new LinkedHashMap<>();
-    /**
-     * The id of the next workshop. It is a field of the object and not static,
-     * so every system counts its own workshops from 1.
-     */
-    private int nextId = 1;
+    private final RepositoryManager repository;
 
-    /** Creates a workshop with the next free id. A new workshop has no instructor. */
+    WorkshopManager(RepositoryManager repository) {
+        this.repository = repository;
+    }
+
+    /** Creates a workshop with the next id of the repository. A new workshop has no instructor. */
     WorkshopImpl create(String name, String description) {
-        WorkshopImpl workshop = new WorkshopImpl(nextId++, name, description);
-        workshops.put(workshop.getId(), workshop);
+        WorkshopImpl workshop = new WorkshopImpl(repository.nextWorkshopId(), name, description);
+        repository.saveWorkshop(workshop);
         LOGGER.info("Workshop created: {}", workshop);
         return workshop;
     }
 
     /** The workshop with this id, or {@code null} when there is no such workshop. */
     WorkshopImpl get(Integer id) {
-        return workshops.get(id);
+        return repository.findWorkshop(id);
     }
 
     /** All the workshops in creation order (a new list on every call). */
     List<Workshop> getAll() {
-        return new ArrayList<>(workshops.values());
+        return new ArrayList<>(repository.findAllWorkshops());
     }
 
     /**
@@ -59,7 +55,7 @@ final class WorkshopManager {
      */
     WorkshopImpl requireKnown(Workshop workshop) {
         Validation.requireNonNull(workshop, "workshop");
-        WorkshopImpl known = workshops.get(workshop.getId());
+        WorkshopImpl known = repository.findWorkshop(workshop.getId());
         if (known != workshop) {
             throw Validation.rejected("Workshop does not belong to this system: " + workshop.getId());
         }

@@ -12,24 +12,17 @@ import patmal.workshops.student.impl.model.WorkshopImpl;
 
 import java.util.ArrayList;
 import java.util.HashSet;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 
-/** Holds the teams of the system: creates them, gives them their ids and answers the questions about them. */
+/** The rules about teams: creates them and answers the questions about them. The data is kept in the repository. */
 final class TeamManager {
     private static final Logger LOGGER = LogManager.getLogger(TeamManager.class);
 
-    /** id -> team, in creation order. */
-    private final Map<Integer, TeamImpl> teams = new LinkedHashMap<>();
-    /** The id of the next team (not static: every system counts its own teams from 1). */
-    private int nextId = 1;
-    /** Needed to turn the student ids of a new team into the students themselves. */
-    private final StudentManager students;
+    private final RepositoryManager repository;
 
-    TeamManager(StudentManager students) {
-        this.students = students;
+    TeamManager(RepositoryManager repository) {
+        this.repository = repository;
     }
 
     /**
@@ -56,7 +49,7 @@ final class TeamManager {
             if (!seenIds.add(studentId)) { // add returns false when the id is already in the set
                 throw Validation.rejected("Student listed twice in the team: " + studentId);
             }
-            StudentImpl student = students.get(studentId);
+            StudentImpl student = repository.findStudent(studentId);
             if (student == null) {
                 throw Validation.rejected("Unknown student: " + studentId);
             }
@@ -67,26 +60,26 @@ final class TeamManager {
         }
 
         // Step 2 - everything is valid, so now it is safe to take an id and to change the students.
-        TeamImpl team = new TeamImpl(nextId++, name, workshop, members);
-        teams.put(team.getId(), team);
+        TeamImpl team = new TeamImpl(repository.nextTeamId(), name, workshop, members);
+        repository.saveTeam(team);
         LOGGER.info("Team created: {} in {} with the students {}", team, workshop, memberIds);
         return team;
     }
 
     /** The team with this id, or {@code null} when there is no such team. */
     TeamImpl get(Integer id) {
-        return teams.get(id);
+        return repository.findTeam(id);
     }
 
     /** All the teams in creation order (a new list on every call). */
     List<Team> getAll() {
-        return new ArrayList<>(teams.values());
+        return new ArrayList<>(repository.findAllTeams());
     }
 
     /** The teams that are registered to the given workshop, in creation order. */
     List<Team> getTeamsOfWorkshop(Workshop workshop) {
         List<Team> result = new ArrayList<>();
-        for (TeamImpl team : teams.values()) {
+        for (TeamImpl team : repository.findAllTeams()) {
             if (team.getWorkshop() == workshop) {
                 result.add(team);
             }
@@ -121,7 +114,7 @@ final class TeamManager {
             // Without this check, null would "match" every workshop that has no instructor yet.
             return result;
         }
-        for (TeamImpl team : teams.values()) {
+        for (TeamImpl team : repository.findAllTeams()) {
             if (team.getWorkshop().getInstructor() == instructor) {
                 result.addAll(team.getStudents());
             }

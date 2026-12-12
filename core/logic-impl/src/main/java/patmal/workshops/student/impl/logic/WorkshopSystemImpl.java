@@ -18,10 +18,11 @@ import java.util.List;
  * to the small class that is responsible for that area:
  * <ul>
  *   <li>{@link InstructorManager}, {@link StudentManager}, {@link WorkshopManager}, {@link TeamManager} -
- *       each one holds its objects and the rules about them.</li>
+ *       each one holds the rules about its area.</li>
  *   <li>{@link JsonExporter} - writes the data of the managers to JSON files.</li>
  *   <li>{@link StudentCsvImporter} - registers students from a CSV file.</li>
  * </ul>
+ * Below the managers there is the {@link RepositoryManager}: the only place where the data is stored.
  * The rules that are true for the whole system:
  * <ul>
  *   <li>An invalid request throws {@link IllegalArgumentException}. A request is checked completely before
@@ -37,14 +38,15 @@ import java.util.List;
  * Logging: every creation is written to the log at info level by the manager that did it, and every request
  * that is rejected as invalid at warn level by {@link Validation#rejected}.
  * <p>
- * The managers are created here, in the object itself (not static), so every {@code WorkshopSystemImpl}
- * is a separate, empty system with its own ids.
+ * The repository and the managers are created here, in the object itself (not static), so every
+ * {@code WorkshopSystemImpl} is a separate, empty system with its own ids. All the managers get the same repository.
  */
 public class WorkshopSystemImpl implements WorkshopSystem {
-    private final InstructorManager instructors = new InstructorManager();
-    private final StudentManager students = new StudentManager();
-    private final WorkshopManager workshops = new WorkshopManager();
-    private final TeamManager teams = new TeamManager(students);
+    private final RepositoryManager repository = new InMemoryRepositoryManager();
+    private final InstructorManager instructors = new InstructorManager(repository);
+    private final StudentManager students = new StudentManager(repository);
+    private final WorkshopManager workshops = new WorkshopManager(repository);
+    private final TeamManager teams = new TeamManager(repository);
     private final JsonExporter jsonExporter = new JsonExporter(instructors, students, teams);
     private final StudentCsvImporter csvImporter = new StudentCsvImporter(students);
 
