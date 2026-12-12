@@ -32,7 +32,7 @@
         <!-- Every version in the project is written here, exactly once. -->
         <!-- The jars we received from the course (installed by hand, see README.md) -->
         <workshops.api.version>2.0</workshops.api.version>
-        <workshops.tester.version>2.0</workshops.tester.version>
+        <workshops.tester.version>3.0</workshops.tester.version>
         <!-- Third-party libraries -->
         <log4j.version>2.26.1</log4j.version>
         <commons-validator.version>1.11.0</commons-validator.version>

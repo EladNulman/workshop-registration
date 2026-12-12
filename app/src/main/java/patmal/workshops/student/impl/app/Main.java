@@ -50,24 +50,26 @@ public class Main {
         File studentsFile = chooseStudentsFile(args);
         WorkshopSystem system = new WorkshopSystemImpl();
 
-        // Instructors and workshops. Dana teaches two workshops; Yossi has no workshop yet,
-        // and the Databases workshop has no instructor yet - so the exports also show these cases.
+        // Instructors and workshops. Dana teaches two workshops (Web has no team, so the exports show
+        // an empty list of teams), and Yossi teaches Databases. A team can register only to a workshop
+        // that has an instructor, so every workshop here gets one.
         Instructor dana = system.createInstructor("i1", "Dana Levi", "dana.levi@univ.edu");
-        system.createInstructor("i2", "Yossi Mizrahi", "yossi.mizrahi@univ.edu");
+        Instructor yossi = system.createInstructor("i2", "Yossi Mizrahi", "yossi.mizrahi@univ.edu");
         Workshop java = system.createWorkshop("Java Workshop", "Object oriented programming with Java");
         Workshop web = system.createWorkshop("Web Workshop", "Building web applications");
         Workshop databases = system.createWorkshop("Databases Workshop", "Storing data in a database");
         system.associateWorkshopWithInstructor(dana, java);
         system.associateWorkshopWithInstructor(dana, web);
+        system.associateWorkshopWithInstructor(yossi, databases);
 
         // Students: from the CSV file.
         LOGGER.info("Importing the students from {}", studentsFile.getAbsolutePath());
         List<Student> students = system.importStudentDataFromFile(studentsFile);
 
         // Teams: built by the position of the students in the file, so they work with any file.
-        // The first two students are team Alpha, the next two are team Beta, and everybody after them stays free.
+        // The first two students are team Alpha, the next three are team Beta, and everybody after them stays free.
         createTeam(system, "Alpha", java, students, 0, 2);
-        createTeam(system, "Beta", databases, students, 2, 4);
+        createTeam(system, "Beta", databases, students, 2, 5);
 
         LOGGER.info("The system holds {} instructors, {} workshops, {} students ({} of them free) and {} teams",
                 system.getInstructors().size(), system.getWorkshops().size(), system.getStudents().size(),

@@ -15,21 +15,35 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-/** The rules about teams: creates them and answers the questions about them. The data is kept in the repository. */
+/**
+ * The rules about teams: creates them and answers the questions about them. The data is kept in the repository.
+ * <p>
+ * The limits of the system are checked here, when a team is created: the size of a team, and the number of
+ * students of one instructor.
+ */
 final class TeamManager {
     private static final Logger LOGGER = LogManager.getLogger(TeamManager.class);
 
     private final RepositoryManager repository;
+    /** The fewest students that a team may have. */
+    private final int minTeamSize;
+    /** The most students that a team may have. */
+    private final int maxTeamSize;
+    /** The most students that one instructor may have, counted over all the workshops of the instructor. */
+    private final int maxStudentsPerInstructor;
 
-    TeamManager(RepositoryManager repository) {
+    TeamManager(RepositoryManager repository, int minTeamSize, int maxTeamSize, int maxStudentsPerInstructor) {
         this.repository = repository;
+        this.minTeamSize = minTeamSize;
+        this.maxTeamSize = maxTeamSize;
+        this.maxStudentsPerInstructor = maxStudentsPerInstructor;
     }
 
     /**
      * Creates a team of the given students in the given workshop.
      * <p>
-     * All or nothing: every member is checked first, and only when the whole request is valid an id is taken
-     * and the students are put into the team. A rejected request changes nothing and does not use an id.
+     * All or nothing: the whole request is checked first, and only when it is valid an id is taken and the
+     * students are put into the team. A rejected request changes nothing and does not use an id.
      *
      * @param workshop  a workshop that was already checked to belong to this system
      * @param memberIds the ids of the students of the team
@@ -38,8 +52,19 @@ final class TeamManager {
         // getTeamName() == null means "a free student", so a team without a name would look like no team at all.
         Validation.requireNonNull(name, "team name");
         Validation.requireNonNull(memberIds, "team members");
-        if (memberIds.isEmpty()) {
-            throw Validation.rejected("A team must have at least one member");
+
+        // The size of the team. Below the minimum is also the empty team.
+        if (memberIds.size() < minTeamSize) {
+            throw Validation.rejected("A team must have at least " + minTeamSize + " students, not " + memberIds.size());
+        }
+        if (memberIds.size() > maxTeamSize) {
+            throw Validation.rejected("A team can have at most " + maxTeamSize + " students, not " + memberIds.size());
+        }
+
+        // A team registers only to a workshop that already has an instructor.
+        Instructor instructor = workshop.getInstructor();
+        if (instructor == null) {
+            throw Validation.rejected("Workshop has no instructor yet: " + workshop.getId());
         }
 
         // Step 1 - check every member. Nothing is changed in this loop.
@@ -57,6 +82,14 @@ final class TeamManager {
                 throw Validation.rejected("Student is already in a team: " + studentId);
             }
             members.add(student);
+        }
+
+        // The students of the instructor, counted over all of the instructor's workshops, with the new team.
+        // A student is in one team only, so nobody is counted twice.
+        int studentsOfInstructor = getStudentsOfInstructor(instructor).size() + members.size();
+        if (studentsOfInstructor > maxStudentsPerInstructor) {
+            throw Validation.rejected("Instructor " + instructor.getId() + " can have at most "
+                    + maxStudentsPerInstructor + " students, and this team would bring them to " + studentsOfInstructor);
         }
 
         // Step 2 - everything is valid, so now it is safe to take an id and to change the students.

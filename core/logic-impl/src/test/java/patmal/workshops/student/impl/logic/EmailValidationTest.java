@@ -3,6 +3,7 @@ package patmal.workshops.student.impl.logic;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import patmal.workshops.api.logic.WorkshopSystem;
+import patmal.workshops.student.impl.WorkshopSystemFactory;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -19,7 +20,7 @@ class EmailValidationTest {
 
     @BeforeEach
     void createEmptySystem() {
-        system = new WorkshopSystemImpl();
+        system = WorkshopSystemFactory.create();
     }
 
     /** Addresses that must be rejected. List.of does not accept null, so a regular list is used. */

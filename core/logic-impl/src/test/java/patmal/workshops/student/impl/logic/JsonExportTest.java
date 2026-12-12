@@ -8,6 +8,7 @@ import org.junit.jupiter.api.io.TempDir;
 import patmal.workshops.api.logic.WorkshopSystem;
 import patmal.workshops.api.model.Instructor;
 import patmal.workshops.api.model.Workshop;
+import patmal.workshops.student.impl.WorkshopSystemFactory;
 
 import java.io.File;
 import java.io.IOException;
@@ -38,20 +39,22 @@ class JsonExportTest {
      * <pre>
      * i1 Dana  : workshop 1 Java (team 1 Alpha: s1, s2), workshop 2 Web (no teams)
      * i2 Yossi : no workshops
-     * workshop 3 Databases: no instructor (team 2 Beta: s3)
+     * i3 Noa   : workshop 3 Databases (team 2 Beta: s3)
      * s4: free
      * </pre>
      */
     @BeforeEach
     void createSystemWithData() {
-        system = new WorkshopSystemImpl();
+        system = WorkshopSystemFactory.create();
         Instructor dana = system.createInstructor("i1", "Dana Levi", "dana.levi@univ.edu");
         system.createInstructor("i2", "Yossi Mizrahi", "yossi.mizrahi@univ.edu");
+        Instructor noa = system.createInstructor("i3", "Noa Katz", "noa.katz@univ.edu");
         Workshop java = system.createWorkshop("Java Workshop", "OOP with Java");
         Workshop web = system.createWorkshop("Web Workshop", "HTML and friends");
         Workshop databases = system.createWorkshop("Databases", "SQL");
         system.associateWorkshopWithInstructor(dana, java);
         system.associateWorkshopWithInstructor(dana, web);
+        system.associateWorkshopWithInstructor(noa, databases);
         system.createStudent("s1", "Alice Cohen", "alice@students.edu");
         system.createStudent("s2", "Bob Friedman", "bob@students.edu");
         system.createStudent("s3", "Carol Dayan", "carol@students.edu");
@@ -70,7 +73,7 @@ class JsonExportTest {
 
         JsonNode instructors = readJson(file);
         assertTrue(instructors.isArray());
-        assertEquals(2, instructors.size());
+        assertEquals(3, instructors.size());
 
         JsonNode dana = instructors.get(0);
         assertEquals(List.of("id", "name", "email", "workshops"), fieldNames(dana));
@@ -148,17 +151,13 @@ class JsonExportTest {
     }
 
     @Test
-    void missingRelationsAreWrittenAsNull() throws IOException {
+    void freeStudentHasTeamNull() throws IOException {
         File file = folder.resolve("students.json").toFile();
 
         system.exportStudentsDataToJson(file);
 
         JsonNode students = readJson(file);
-        // s3 is in team Beta, whose workshop has no instructor.
-        JsonNode carolWorkshop = students.get(2).get("team").get("workshop");
-        assertTrue(carolWorkshop.has("instructor"), "the field exists...");
-        assertTrue(carolWorkshop.get("instructor").isNull(), "...and its value is null");
-        // s4 is a free student.
+        // s4 is a free student: the field "team" exists, and its value is null.
         JsonNode david = students.get(3);
         assertEquals(List.of("id", "name", "email", "team"), fieldNames(david));
         assertTrue(david.get("team").isNull());
@@ -188,14 +187,14 @@ class JsonExportTest {
         JsonNode beta = teams.get(1);
         assertEquals("Beta", beta.get("name").asText());
         assertEquals(3, beta.get("workshop").get("id").asInt());
-        assertTrue(beta.get("workshop").get("instructor").isNull());
+        assertEquals("i3", beta.get("workshop").get("instructor").get("id").asText());
     }
 
     // ------------------------------------------------------------ files
 
     @Test
     void emptySystemExportsEmptyArrays() throws IOException {
-        WorkshopSystem emptySystem = new WorkshopSystemImpl();
+        WorkshopSystem emptySystem = WorkshopSystemFactory.create();
         File instructors = folder.resolve("i.json").toFile();
         File students = folder.resolve("s.json").toFile();
         File teams = folder.resolve("t.json").toFile();
@@ -258,7 +257,7 @@ class JsonExportTest {
         system.exportStudentsDataToJson(folder.resolve("s.json").toFile());
         system.exportTeamsDataToJson(folder.resolve("t.json").toFile());
 
-        assertEquals(2, system.getInstructors().size());
+        assertEquals(3, system.getInstructors().size());
         assertEquals(3, system.getWorkshops().size());
         assertEquals(4, system.getStudents().size());
         assertEquals(2, system.getTeams().size());

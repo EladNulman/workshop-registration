@@ -31,7 +31,7 @@ mvn install:install-file "-Dfile=libs/model-2.0.jar" "-DgroupId=patmal.workshops
 
 mvn install:install-file "-Dfile=libs/logic-2.0.jar" "-DgroupId=patmal.workshops" "-DartifactId=logic" "-Dversion=2.0" "-Dpackaging=jar" "-DgeneratePom=true"
 
-mvn install:install-file "-Dfile=libs/workshop-tester-2.0.jar" "-DgroupId=patmal.workshops" "-DartifactId=workshop-tester" "-Dversion=2.0" "-Dpackaging=jar" "-DgeneratePom=true"
+mvn install:install-file "-Dfile=libs/workshop-tester-3.0.jar" "-DgroupId=patmal.workshops" "-DartifactId=workshop-tester" "-Dversion=3.0" "-Dpackaging=jar" "-DgeneratePom=true"
 ```
 
 Notes:
@@ -81,7 +81,7 @@ The log lines on the console are configured in `app/src/main/resources/log4j2.xm
 The uber jar holds our implementation and the API classes, so the tester needs nothing else:
 
 ```
-java -cp "libs/workshop-tester-2.0.jar;app/target/workshop-cli.jar" patmal.workshops.main.Main
+java -cp "libs/workshop-tester-3.0.jar;app/target/workshop-cli.jar" patmal.workshops.main.Main
 ```
 
 On Linux / macOS use `:` instead of `;`. The result must be `RESULT: ALL OK`.

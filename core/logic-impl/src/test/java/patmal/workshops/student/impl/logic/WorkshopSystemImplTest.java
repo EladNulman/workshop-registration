@@ -7,6 +7,7 @@ import patmal.workshops.api.model.Instructor;
 import patmal.workshops.api.model.Student;
 import patmal.workshops.api.model.Team;
 import patmal.workshops.api.model.Workshop;
+import patmal.workshops.student.impl.WorkshopSystemFactory;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -24,10 +25,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class WorkshopSystemImplTest {
     private WorkshopSystem system;
 
-    /** Every test starts with a new, empty system. */
+    /** Every test starts with a new, empty system, taken from the bridge - like the tester does. */
     @BeforeEach
     void createEmptySystem() {
-        system = new WorkshopSystemImpl();
+        system = WorkshopSystemFactory.create();
     }
 
     // ------------------------------------------------------------ instructors and students
@@ -107,7 +108,7 @@ class WorkshopSystemImplTest {
     void everySystemCountsItsOwnIds() {
         system.createWorkshop("Java Workshop", "OOP with Java");
 
-        WorkshopSystem anotherSystem = new WorkshopSystemImpl();
+        WorkshopSystem anotherSystem = WorkshopSystemFactory.create();
         Workshop first = anotherSystem.createWorkshop("Web Workshop", "HTML and friends");
 
         assertEquals(1, first.getId());
@@ -146,7 +147,7 @@ class WorkshopSystemImplTest {
         Workshop java = system.createWorkshop("Java Workshop", "OOP with Java");
 
         // The same ids exist in the other system, but these are not the objects of our system.
-        WorkshopSystem anotherSystem = new WorkshopSystemImpl();
+        WorkshopSystem anotherSystem = WorkshopSystemFactory.create();
         Instructor foreignInstructor = anotherSystem.createInstructor("i1", "Dana Levi", "dana@univ.edu");
         Workshop foreignWorkshop = anotherSystem.createWorkshop("Java Workshop", "OOP with Java");
 
@@ -188,9 +189,10 @@ class WorkshopSystemImplTest {
     @Test
     void createTeamRejectsInvalidRequests() {
         Workshop java = system.createWorkshop("Java Workshop", "OOP with Java");
+        system.associateWorkshopWithInstructor(system.createInstructor("i1", "Dana Levi", "dana@univ.edu"), java);
         system.createStudent("s1", "Alice Cohen", "alice@students.edu");
         system.createStudent("s2", "Bob Friedman", "bob@students.edu");
-        Workshop foreignWorkshop = new WorkshopSystemImpl().createWorkshop("Java Workshop", "OOP with Java");
+        Workshop foreignWorkshop = WorkshopSystemFactory.create().createWorkshop("Java Workshop", "OOP with Java");
 
         List<String> membersWithNull = new ArrayList<>();
         membersWithNull.add("s1");
@@ -212,6 +214,7 @@ class WorkshopSystemImplTest {
     @Test
     void studentCannotJoinSecondTeam() {
         Workshop java = system.createWorkshop("Java Workshop", "OOP with Java");
+        system.associateWorkshopWithInstructor(system.createInstructor("i1", "Dana Levi", "dana@univ.edu"), java);
         system.createStudent("s1", "Alice Cohen", "alice@students.edu");
         system.createStudent("s2", "Bob Friedman", "bob@students.edu");
         system.createTeam("Alpha", java, List.of("s1"));
@@ -224,6 +227,7 @@ class WorkshopSystemImplTest {
     @Test
     void rejectedTeamChangesNothingAndDoesNotUseAnId() {
         Workshop java = system.createWorkshop("Java Workshop", "OOP with Java");
+        system.associateWorkshopWithInstructor(system.createInstructor("i1", "Dana Levi", "dana@univ.edu"), java);
         Student alice = system.createStudent("s1", "Alice Cohen", "alice@students.edu");
         system.createStudent("s2", "Bob Friedman", "bob@students.edu");
 
@@ -285,7 +289,7 @@ class WorkshopSystemImplTest {
     @Test
     void changingReturnedListsDoesNotChangeTheSystem() {
         Workshop java = system.createWorkshop("Java Workshop", "OOP with Java");
-        system.createInstructor("i1", "Dana Levi", "dana@univ.edu");
+        system.associateWorkshopWithInstructor(system.createInstructor("i1", "Dana Levi", "dana@univ.edu"), java);
         system.createStudent("s1", "Alice Cohen", "alice@students.edu");
         system.createTeam("Alpha", java, List.of("s1"));
 

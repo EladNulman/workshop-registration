@@ -46,7 +46,9 @@ public class WorkshopSystemImpl implements WorkshopSystem {
     private final InstructorManager instructors = new InstructorManager(repository);
     private final StudentManager students = new StudentManager(repository);
     private final WorkshopManager workshops = new WorkshopManager(repository);
-    private final TeamManager teams = new TeamManager(repository);
+    // The limits of the system (min / max students in a team, max students per instructor).
+    // They are written here for now; the next step moves them to a settings file.
+    private final TeamManager teams = new TeamManager(repository, 1, 3, 5);
     private final ExportManager exportManager = new ExportManager(instructors, students, teams);
     private final ImportManager importManager = new ImportManager(students);
 

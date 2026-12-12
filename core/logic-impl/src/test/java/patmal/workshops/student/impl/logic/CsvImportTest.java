@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import patmal.workshops.api.logic.WorkshopSystem;
 import patmal.workshops.api.model.Student;
+import patmal.workshops.student.impl.WorkshopSystemFactory;
 
 import java.io.File;
 import java.io.IOException;
@@ -31,7 +32,7 @@ class CsvImportTest {
 
     @BeforeEach
     void createEmptySystem() {
-        system = new WorkshopSystemImpl();
+        system = WorkshopSystemFactory.create();
     }
 
     // ------------------------------------------------------------ valid files
