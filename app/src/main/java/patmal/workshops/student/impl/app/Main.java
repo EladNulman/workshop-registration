@@ -2,6 +2,7 @@ package patmal.workshops.student.impl.app;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.springframework.beans.BeansException;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 import patmal.workshops.api.logic.WorkshopSystem;
 import patmal.workshops.api.model.Instructor;
@@ -40,11 +41,15 @@ public class Main {
     public static void main(String[] args) {
         try {
             run(args);
-        } catch (RuntimeException e) {
-            // For example: the CSV file does not exist, one of its lines was rejected,
-            // or the container could not start (for example, settings that make no sense).
-            LOGGER.error("workshop-cli failed: {}", e.getMessage());
+        } catch (BeansException e) {
+            // The container could not start - for example, settings that make no sense. Spring wraps the original
+            // exception in a few layers of its own; the "most specific cause" is the original one, with the reason.
+            LOGGER.error("workshop-cli failed, the container could not start: {}", e.getMostSpecificCause().getMessage());
             System.exit(1); // a non-zero exit code tells whoever ran us that something went wrong
+        } catch (RuntimeException e) {
+            // For example: the CSV file does not exist, or one of its lines was rejected.
+            LOGGER.error("workshop-cli failed: {}", e.getMessage());
+            System.exit(1);
         }
     }
 

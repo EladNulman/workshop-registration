@@ -1,5 +1,6 @@
 package patmal.workshops.student.impl.logic;
 
+import jakarta.annotation.PostConstruct;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -50,6 +51,32 @@ final class TeamManager {
         this.minTeamSize = minTeamSize;
         this.maxTeamSize = maxTeamSize;
         this.maxStudentsPerInstructor = maxStudentsPerInstructor;
+    }
+
+    /**
+     * A lifecycle callback: the container calls it once, right after the bean was built and got all its values.
+     * <p>
+     * Settings that contradict each other are a mistake in the configuration, not a bad request, so they are
+     * reported with an {@link IllegalStateException}. Thrown here, it stops the container from starting: nobody
+     * can get a system that works with settings that make no sense.
+     */
+    @PostConstruct
+    void checkSettings() {
+        if (minTeamSize <= 0) {
+            throw new IllegalStateException("team.min-students is " + minTeamSize
+                    + ", but a team without students is never allowed");
+        }
+        if (maxTeamSize < minTeamSize) {
+            throw new IllegalStateException("team.max-students (" + maxTeamSize
+                    + ") is smaller than team.min-students (" + minTeamSize + ")");
+        }
+        if (maxStudentsPerInstructor < maxTeamSize) {
+            throw new IllegalStateException("instructor.max-students (" + maxStudentsPerInstructor
+                    + ") is smaller than team.max-students (" + maxTeamSize + "), so a team of the maximum size"
+                    + " could never register");
+        }
+        LOGGER.info("Settings: a team has {} to {} students, and an instructor has at most {} students",
+                minTeamSize, maxTeamSize, maxStudentsPerInstructor);
     }
 
     /**
