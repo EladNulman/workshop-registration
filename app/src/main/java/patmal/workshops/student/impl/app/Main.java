@@ -86,6 +86,7 @@ public class Main {
 
         // Teams: built by the position of the students in the file, so they work with any file.
         // The first two students are team Alpha, the next three are team Beta, and everybody after them stays free.
+        // (The numbers below are positions in the list of imported students, not the limits of the settings.)
         createTeam(system, "Alpha", java, students, 0, 2);
         createTeam(system, "Beta", databases, students, 2, 5);
 

@@ -135,7 +135,7 @@ The tester gets a new system from the bridge for every flow, so the log shows a 
 java "-Dteam.max-students=2" -jar app/target/workshop-cli.jar
 ```
 
-The demo team Beta has 3 students, so now it is rejected ("A team can have at most 2 students, not 3"), and no
+The demo team Beta has 3 students, so now it is rejected ("Too many students in the team: 3, the maximum is 2"), and no
 file was changed.
 
 Why this works: `@Value` does not read `application.properties` directly. It asks the environment of the

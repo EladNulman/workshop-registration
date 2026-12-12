@@ -39,8 +39,9 @@ final class TeamManager {
 
     /**
      * The container calls this constructor. It passes in the repository bean, and for every {@code @Value} it
-     * looks up the key in its environment (application.properties). {@code ${key:default}} means: the value of
-     * the key, or the default when the key is missing. The text of the file is converted to int by the container.
+     * looks up the key in its environment: first the Java system properties (-D), then application.properties.
+     * {@code ${key:default}} means: the value of the key, or the default when the key is missing.
+     * The text value is converted to int by the container.
      */
     @Autowired
     TeamManager(RepositoryManager repository,
@@ -95,10 +96,10 @@ final class TeamManager {
 
         // The size of the team. Below the minimum is also the empty team.
         if (memberIds.size() < minTeamSize) {
-            throw Validation.rejected("A team must have at least " + minTeamSize + " students, not " + memberIds.size());
+            throw Validation.rejected("Too few students in the team: " + memberIds.size() + ", the minimum is " + minTeamSize);
         }
         if (memberIds.size() > maxTeamSize) {
-            throw Validation.rejected("A team can have at most " + maxTeamSize + " students, not " + memberIds.size());
+            throw Validation.rejected("Too many students in the team: " + memberIds.size() + ", the maximum is " + maxTeamSize);
         }
 
         // A team registers only to a workshop that already has an instructor.

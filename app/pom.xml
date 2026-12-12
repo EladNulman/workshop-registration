@@ -100,7 +100,7 @@
             </plugin>
 
             <!--
-                Bonus: the build checks itself. In the verify phase (after package) the course tester is started
+                The build checks itself (required in EX3, section 7.2). In the verify phase (after package) the course tester is started
                 as a separate java process. It ends with a non-zero exit code when a check fails,
                 and that fails the build.
             -->

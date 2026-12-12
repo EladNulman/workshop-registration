@@ -18,7 +18,7 @@ import org.springframework.context.annotation.PropertySource;
  *       the root of the class path) is loaded into the environment of the container, where {@code @Value}
  *       finds its values.</li>
  * </ul>
- * This is the only public class of the package: everything else is created by the container, never with new.
+ * This is the only public class of the package: the beans of the package are created by the container, never with new.
  */
 @Configuration
 @ComponentScan("patmal.workshops.student.impl.logic")
