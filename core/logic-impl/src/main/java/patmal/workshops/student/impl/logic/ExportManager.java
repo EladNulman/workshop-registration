@@ -18,7 +18,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Writes the data of the system to JSON files, with the Jackson library.
+ * The export manager: writes the data of the system to JSON files, with the Jackson library.
  * <p>
  * How it works: for every export we build a tree of JSON nodes ourselves - an {@link ObjectNode} is a JSON
  * object {@code { }} and an {@link ArrayNode} is a JSON array {@code [ ]} - and Jackson turns the tree into text.
@@ -30,8 +30,8 @@ import java.util.Map;
  * <p>
  * An export only reads from the managers - it never changes the system.
  */
-final class JsonExporter {
-    private static final Logger LOGGER = LogManager.getLogger(JsonExporter.class);
+final class ExportManager {
+    private static final Logger LOGGER = LogManager.getLogger(ExportManager.class);
 
     /** The main object of Jackson: it creates the nodes and writes them to a file. */
     private final ObjectMapper mapper = new ObjectMapper();
@@ -39,7 +39,7 @@ final class JsonExporter {
     private final StudentManager students;
     private final TeamManager teams;
 
-    JsonExporter(InstructorManager instructors, StudentManager students, TeamManager teams) {
+    ExportManager(InstructorManager instructors, StudentManager students, TeamManager teams) {
         this.instructors = instructors;
         this.students = students;
         this.teams = teams;

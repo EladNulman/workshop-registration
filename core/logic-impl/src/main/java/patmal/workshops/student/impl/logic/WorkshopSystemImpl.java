@@ -19,8 +19,8 @@ import java.util.List;
  * <ul>
  *   <li>{@link InstructorManager}, {@link StudentManager}, {@link WorkshopManager}, {@link TeamManager} -
  *       each one holds the rules about its area.</li>
- *   <li>{@link JsonExporter} - writes the data of the managers to JSON files.</li>
- *   <li>{@link StudentCsvImporter} - registers students from a CSV file.</li>
+ *   <li>{@link ExportManager} - writes the data of the system to JSON files.</li>
+ *   <li>{@link ImportManager} - registers students from a CSV file.</li>
  * </ul>
  * Below the managers there is the {@link RepositoryManager}: the only place where the data is stored.
  * The rules that are true for the whole system:
@@ -47,8 +47,8 @@ public class WorkshopSystemImpl implements WorkshopSystem {
     private final StudentManager students = new StudentManager(repository);
     private final WorkshopManager workshops = new WorkshopManager(repository);
     private final TeamManager teams = new TeamManager(repository);
-    private final JsonExporter jsonExporter = new JsonExporter(instructors, students, teams);
-    private final StudentCsvImporter csvImporter = new StudentCsvImporter(students);
+    private final ExportManager exportManager = new ExportManager(instructors, students, teams);
+    private final ImportManager importManager = new ImportManager(students);
 
     /** The tester (and anyone else) creates the system with this public constructor without parameters. */
     public WorkshopSystemImpl() {
@@ -146,22 +146,22 @@ public class WorkshopSystemImpl implements WorkshopSystem {
 
     @Override
     public void exportInstructorsDataToJson(File targetFileName) {
-        jsonExporter.exportInstructors(targetFileName);
+        exportManager.exportInstructors(targetFileName);
     }
 
     @Override
     public void exportStudentsDataToJson(File targetFileName) {
-        jsonExporter.exportStudents(targetFileName);
+        exportManager.exportStudents(targetFileName);
     }
 
     @Override
     public void exportTeamsDataToJson(File targetFileName) {
-        jsonExporter.exportTeams(targetFileName);
+        exportManager.exportTeams(targetFileName);
     }
 
     /** The bonus: the interface has a default implementation that throws, and here it is replaced by a real one. */
     @Override
     public List<Student> importStudentDataFromFile(File source) {
-        return csvImporter.importStudents(source);
+        return importManager.importStudents(source);
     }
 }

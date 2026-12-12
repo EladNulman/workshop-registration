@@ -19,13 +19,13 @@ import java.util.Iterator;
 import java.util.List;
 
 /**
- * Registers students from a CSV file, with the commons-csv library.
+ * The import manager: registers students from a CSV file, with the commons-csv library.
  * <p>
  * The file is UTF-8 text. Its first line is the header {@code id,name,email}, and every other line is one student.
  * The library takes care of the CSV details: quoted values (a name with a comma), empty lines and line endings.
  */
-final class StudentCsvImporter {
-    private static final Logger LOGGER = LogManager.getLogger(StudentCsvImporter.class);
+final class ImportManager {
+    private static final Logger LOGGER = LogManager.getLogger(ImportManager.class);
 
     /** The first line of the file must hold exactly these names, in this order. */
     private static final List<String> HEADER = List.of("id", "name", "email");
@@ -38,7 +38,7 @@ final class StudentCsvImporter {
 
     private final StudentManager students;
 
-    StudentCsvImporter(StudentManager students) {
+    ImportManager(StudentManager students) {
         this.students = students;
     }
 
