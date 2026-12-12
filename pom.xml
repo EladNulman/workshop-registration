@@ -34,6 +34,8 @@
         <workshops.api.version>2.0</workshops.api.version>
         <workshops.tester.version>3.0</workshops.tester.version>
         <!-- Third-party libraries -->
+        <spring.version>6.2.19</spring.version>
+        <jakarta.annotation-api.version>3.0.0</jakarta.annotation-api.version>
         <log4j.version>2.26.1</log4j.version>
         <commons-validator.version>1.11.0</commons-validator.version>
         <jackson.version>2.22.4</jackson.version>
@@ -79,6 +81,26 @@
                 <groupId>patmal.workshops</groupId>
                 <artifactId>workshop-tester</artifactId>
                 <version>${workshops.tester.version}</version>
+            </dependency>
+
+            <!--
+                Spring Framework. Like Log4j below, it is a family of jars (spring-core, spring-beans,
+                spring-context, ...) that must all have the same version, so we import its BOM.
+                Spring 6 needs Java 17 or later.
+            -->
+            <dependency>
+                <groupId>org.springframework</groupId>
+                <artifactId>spring-framework-bom</artifactId>
+                <version>${spring.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+
+            <!-- The annotations @PostConstruct and @PreDestroy (Spring calls the methods marked with them). -->
+            <dependency>
+                <groupId>jakarta.annotation</groupId>
+                <artifactId>jakarta.annotation-api</artifactId>
+                <version>${jakarta.annotation-api.version}</version>
             </dependency>
 
             <!--

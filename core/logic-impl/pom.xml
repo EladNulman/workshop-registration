@@ -16,6 +16,21 @@
 
     <!-- No version is written below: all of them come from dependencyManagement in root. -->
     <dependencies>
+        <!--
+            The Spring container and its annotations (@Component, @Autowired, @Configuration, @Value, ...).
+            spring-context brings with it the other jars it needs: spring-core, spring-beans, spring-aop,
+            spring-expression and spring-jcl (see "mvn dependency:tree").
+        -->
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-context</artifactId>
+        </dependency>
+        <!-- @PostConstruct and @PreDestroy -->
+        <dependency>
+            <groupId>jakarta.annotation</groupId>
+            <artifactId>jakarta.annotation-api</artifactId>
+        </dependency>
+
         <!-- Our model classes (StudentImpl, TeamImpl, ...) -->
         <dependency>
             <groupId>${project.groupId}</groupId>
@@ -51,6 +66,18 @@
         <dependency>
             <groupId>commons-validator</groupId>
             <artifactId>commons-validator</artifactId>
+            <!--
+                commons-validator brings commons-logging, and Spring brings spring-jcl. Both jars hold classes with
+                the same names (org.apache.commons.logging.LogFactory, Log, ...), and in the uber jar only one copy
+                of a class can exist. So commons-logging is left out, and spring-jcl answers the few calls
+                (LogFactory.getLog) that commons-validator makes. Like the rest of the logs, they go to Log4j 2.
+            -->
+            <exclusions>
+                <exclusion>
+                    <groupId>commons-logging</groupId>
+                    <artifactId>commons-logging</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
 
         <!-- The three JSON exports -->
