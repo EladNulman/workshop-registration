@@ -47,13 +47,17 @@ final class WorkshopManager {
     }
 
     /**
-     * Makes the instructor the teacher of the workshop. If the workshop had another instructor, it moves:
-     * {@link WorkshopImpl#setInstructor} updates both sides of the relation.
+     * Makes the instructor the teacher of the workshop. A workshop has one instructor, which cannot be replaced
+     * (new in EX4: until now the workshop moved to the new instructor).
      *
      * @param instructor an instructor that was already checked to belong to this system
      */
     void assignInstructor(Workshop workshop, InstructorImpl instructor) {
         WorkshopImpl known = requireKnown(workshop);
+        if (known.getInstructor() != null) {
+            throw Validation.rejected(new ConflictException("Workshop " + known.getId() + " already has an instructor: "
+                    + known.getInstructor().getId()));
+        }
         known.setInstructor(instructor);
         LOGGER.info("{} is now taught by {}", known, instructor);
     }

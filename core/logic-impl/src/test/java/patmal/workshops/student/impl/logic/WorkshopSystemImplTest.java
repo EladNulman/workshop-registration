@@ -127,18 +127,19 @@ class WorkshopSystemImplTest {
         assertEquals(List.of(java, web), dana.getWorkshops());
     }
 
+    /** New in EX4: the REST contract says that the instructor of a workshop cannot be replaced. */
     @Test
-    void associateMovesTheWorkshopFromThePreviousInstructor() {
+    void theInstructorOfAWorkshopCannotBeReplaced() {
         Instructor dana = system.createInstructor("i1", "Dana Levi", "dana@univ.edu");
         Instructor yossi = system.createInstructor("i2", "Yossi Mizrahi", "yossi@univ.edu");
         Workshop java = system.createWorkshop("Java Workshop", "OOP with Java");
         system.associateWorkshopWithInstructor(dana, java);
 
-        system.associateWorkshopWithInstructor(yossi, java);
+        assertThrows(ConflictException.class, () -> system.associateWorkshopWithInstructor(yossi, java));
 
-        assertSame(yossi, java.getInstructor());
-        assertTrue(dana.getWorkshops().isEmpty());
-        assertEquals(List.of(java), yossi.getWorkshops());
+        assertSame(dana, java.getInstructor());
+        assertEquals(List.of(java), dana.getWorkshops());
+        assertTrue(yossi.getWorkshops().isEmpty());
     }
 
     @Test
