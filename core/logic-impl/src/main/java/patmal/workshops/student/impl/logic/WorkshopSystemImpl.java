@@ -38,6 +38,11 @@ import java.util.List;
  *   <li>A file that cannot be read or written throws {@link java.io.UncheckedIOException}.</li>
  * </ul>
  * <p>
+ * Threads: a web server handles several requests at once, so every method is {@code synchronized} - the operations
+ * of the system run one at a time. The lock is the facade object itself, and that is part of the design: a caller
+ * that needs a few steps to be one unit (find an object, change it, read it) holds the same lock with
+ * {@code synchronized (system) { ... }}, as the controllers of the server do.
+ * <p>
  * Logging: every creation and deletion is written to the log at info level by the manager that did it, and every request
  * that is rejected as invalid at warn level by {@link Validation#rejected}.
  * <p>
@@ -73,133 +78,133 @@ class WorkshopSystemImpl implements WorkshopSystem {
     // ---------------------------------------------------------------- creating
 
     @Override
-    public Instructor createInstructor(String id, String name, String email) {
+    public synchronized Instructor createInstructor(String id, String name, String email) {
         return instructors.create(id, name, email);
     }
 
     @Override
-    public Student createStudent(String id, String name, String email) {
+    public synchronized Student createStudent(String id, String name, String email) {
         return students.create(id, name, email);
     }
 
     @Override
-    public Workshop createWorkshop(String name, String description) {
+    public synchronized Workshop createWorkshop(String name, String description) {
         return workshops.create(name, description);
     }
 
     @Override
-    public void associateWorkshopWithInstructor(Instructor instructor, Workshop workshop) {
+    public synchronized void associateWorkshopWithInstructor(Instructor instructor, Workshop workshop) {
         // Two managers take part: the first checks the instructor, the second checks the workshop and connects them.
         InstructorImpl knownInstructor = instructors.requireKnown(instructor);
         workshops.assignInstructor(workshop, knownInstructor);
     }
 
     @Override
-    public Team createTeam(String name, Workshop workshop, List<String> members) {
+    public synchronized Team createTeam(String name, Workshop workshop, List<String> members) {
         WorkshopImpl knownWorkshop = workshops.requireKnown(workshop);
         return teams.create(name, knownWorkshop, members);
     }
 
     @Override
-    public Student updateStudentPreferences(String studentId, List<Integer> workshopIds) {
+    public synchronized Student updateStudentPreferences(String studentId, List<Integer> workshopIds) {
         return students.updatePreferences(studentId, workshopIds);
     }
 
     // ---------------------------------------------------------------- deleting (new in API 3.0)
 
     @Override
-    public void deleteWorkshop(Integer id) {
+    public synchronized void deleteWorkshop(Integer id) {
         workshops.delete(id);
     }
 
     @Override
-    public void deleteTeam(Integer id) {
+    public synchronized void deleteTeam(Integer id) {
         teams.delete(id);
     }
 
     // ---------------------------------------------------------------- querying
 
     @Override
-    public List<Instructor> getInstructors() {
+    public synchronized List<Instructor> getInstructors() {
         return instructors.getAll();
     }
 
     @Override
-    public Instructor getInstructor(String id) {
+    public synchronized Instructor getInstructor(String id) {
         return instructors.get(id);
     }
 
     @Override
-    public List<Student> getStudents() {
+    public synchronized List<Student> getStudents() {
         return students.getAll();
     }
 
     @Override
-    public Student getStudent(String id) {
+    public synchronized Student getStudent(String id) {
         return students.get(id);
     }
 
     @Override
-    public List<Workshop> getWorkshops() {
+    public synchronized List<Workshop> getWorkshops() {
         return workshops.getAll();
     }
 
     @Override
-    public Workshop getWorkshop(Integer id) {
+    public synchronized Workshop getWorkshop(Integer id) {
         return workshops.get(id);
     }
 
     @Override
-    public List<Team> getTeams() {
+    public synchronized List<Team> getTeams() {
         return teams.getAll();
     }
 
     @Override
-    public Team getTeam(Integer id) {
+    public synchronized Team getTeam(Integer id) {
         return teams.get(id);
     }
 
     @Override
-    public List<Student> getFreeStudents() {
+    public synchronized List<Student> getFreeStudents() {
         return students.getFree();
     }
 
     @Override
-    public List<Student> getStudentsOfInstructor(String instructorId) {
+    public synchronized List<Student> getStudentsOfInstructor(String instructorId) {
         // An unknown id gives null here, and the team manager answers null with an empty list.
         return teams.getStudentsOfInstructor(instructors.get(instructorId));
     }
 
     @Override
-    public List<Student> getStudentsOfWorkshop(Integer workshopId) {
+    public synchronized List<Student> getStudentsOfWorkshop(Integer workshopId) {
         return teams.getStudentsOfWorkshop(workshops.get(workshopId));
     }
 
     @Override
-    public List<Student> getStudentsInterestedInWorkshop(Integer workshopId) {
+    public synchronized List<Student> getStudentsInterestedInWorkshop(Integer workshopId) {
         return students.getInterestedIn(workshopId);
     }
 
     // ---------------------------------------------------------------- files (new in API 2.0)
 
     @Override
-    public void exportInstructorsDataToJson(File targetFileName) {
+    public synchronized void exportInstructorsDataToJson(File targetFileName) {
         exportManager.exportInstructors(targetFileName);
     }
 
     @Override
-    public void exportStudentsDataToJson(File targetFileName) {
+    public synchronized void exportStudentsDataToJson(File targetFileName) {
         exportManager.exportStudents(targetFileName);
     }
 
     @Override
-    public void exportTeamsDataToJson(File targetFileName) {
+    public synchronized void exportTeamsDataToJson(File targetFileName) {
         exportManager.exportTeams(targetFileName);
     }
 
     /** The bonus: the interface has a default implementation that throws, and here it is replaced by a real one. */
     @Override
-    public List<Student> importStudentDataFromFile(File source) {
+    public synchronized List<Student> importStudentDataFromFile(File source) {
         return importManager.importStudents(source);
     }
 }
