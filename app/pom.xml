@@ -62,13 +62,45 @@
                 </exclusion>
             </exclusions>
         </dependency>
+        <!-- /actuator/health, /actuator/info, /actuator/metrics -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-actuator</artifactId>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.springframework.boot</groupId>
+                    <artifactId>spring-boot-starter-logging</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
     </dependencies>
 
     <build>
         <!-- The exact file name that the exercise asks for: target/workshop-server.jar -->
         <finalName>workshop-server</finalName>
 
+        <!-- Filtering: @project.version@ in application.properties is replaced by the version of this project,
+             so /actuator/info tells the version of the build. -->
+        <resources>
+            <resource>
+                <directory>src/main/resources</directory>
+                <filtering>true</filtering>
+            </resource>
+        </resources>
+
         <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-resources-plugin</artifactId>
+                <configuration>
+                    <!-- Only @...@ is replaced by Maven. ${...} is left alone: that is the syntax of Spring. -->
+                    <delimiters>
+                        <delimiter>@</delimiter>
+                    </delimiters>
+                    <useDefaultDelimiters>false</useDefaultDelimiters>
+                </configuration>
+            </plugin>
+
             <!-- "repackage" turns the regular jar into an executable one, with all the libraries inside it.
                  It is bound to the package phase, so a normal "mvn clean install" produces it. -->
             <plugin>
