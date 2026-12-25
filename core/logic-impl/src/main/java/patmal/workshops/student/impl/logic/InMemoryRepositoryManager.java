@@ -106,6 +106,11 @@ final class InMemoryRepositoryManager implements RepositoryManager {
         return new ArrayList<>(workshops.values());
     }
 
+    @Override
+    public void deleteWorkshop(Integer id) {
+        workshops.remove(id); // the counter does not go back, so the id is never used again
+    }
+
     // ---------------------------------------------------------------- teams
 
     @Override
@@ -126,5 +131,10 @@ final class InMemoryRepositoryManager implements RepositoryManager {
     @Override
     public List<TeamImpl> findAllTeams() {
         return new ArrayList<>(teams.values());
+    }
+
+    @Override
+    public void deleteTeam(Integer id) {
+        teams.remove(id);
     }
 }

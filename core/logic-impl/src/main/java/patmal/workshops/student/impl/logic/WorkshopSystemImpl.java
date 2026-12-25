@@ -38,7 +38,7 @@ import java.util.List;
  *   <li>A file that cannot be read or written throws {@link java.io.UncheckedIOException}.</li>
  * </ul>
  * <p>
- * Logging: every creation is written to the log at info level by the manager that did it, and every request
+ * Logging: every creation and deletion is written to the log at info level by the manager that did it, and every request
  * that is rejected as invalid at warn level by {@link Validation#rejected}.
  * <p>
  * Building the system: this class, the managers and the repository are beans - the Spring container creates
@@ -102,6 +102,16 @@ class WorkshopSystemImpl implements WorkshopSystem {
 
     public Student updateStudentPreferences(String studentId, List<Integer> workshopIds) {
         return students.updatePreferences(studentId, workshopIds);
+    }
+
+    // ---------------------------------------------------------------- deleting
+
+    public void deleteWorkshop(Integer id) {
+        workshops.delete(id);
+    }
+
+    public void deleteTeam(Integer id) {
+        teams.delete(id);
     }
 
     // ---------------------------------------------------------------- querying

@@ -10,8 +10,9 @@ import java.util.List;
 /**
  * A team: a group of students that registered together to one workshop.
  * <p>
- * A team never changes after it is created: the members and the workshop are given to the constructor.
- * The relation team - student is kept on both sides, and the constructor is the only place that sets it.
+ * The members and the workshop are given to the constructor and do not change as long as the team exists.
+ * The relation team - student is kept on both sides, and only this class updates it: the constructor connects
+ * the two sides, and {@link #releaseStudents} disconnects them when the team is deleted.
  */
 public class TeamImpl implements Team {
     private final Integer id;
@@ -29,6 +30,14 @@ public class TeamImpl implements Team {
             students.add(student);
             student.setTeam(this);
         }
+    }
+
+    /** Called when the team is deleted: every student becomes free, and the team is left without students. */
+    public void releaseStudents() {
+        for (StudentImpl student : students) {
+            student.setTeam(null);
+        }
+        students.clear();
     }
 
     @Override

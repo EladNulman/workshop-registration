@@ -105,4 +105,11 @@ final class StudentManager {
         }
         return interested;
     }
+
+    /** A part of deleting a workshop: it disappears from the preferences of every student. */
+    void removeFromPreferences(WorkshopImpl workshop) {
+        for (StudentImpl student : repository.findAllStudents()) {
+            student.removePreferredWorkshop(workshop);
+        }
+    }
 }

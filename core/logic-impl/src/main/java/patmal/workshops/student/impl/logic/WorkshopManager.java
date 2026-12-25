@@ -11,17 +11,21 @@ import patmal.workshops.student.impl.model.WorkshopImpl;
 import java.util.ArrayList;
 import java.util.List;
 
-/** The rules about workshops: creates them and connects them to instructors. The data is kept in the repository. */
+/** The rules about workshops: creates them, connects them to instructors and deletes them. The data is kept in the repository. */
 @Component
 final class WorkshopManager {
     private static final Logger LOGGER = LogManager.getLogger(WorkshopManager.class);
 
     private final RepositoryManager repository;
+    private final TeamManager teams;
+    private final StudentManager students;
 
-    /** The container calls this constructor and passes in the repository bean. */
+    /** The container passes in the repository, and the two managers that take part in deleting a workshop. */
     @Autowired
-    WorkshopManager(RepositoryManager repository) {
+    WorkshopManager(RepositoryManager repository, TeamManager teams, StudentManager students) {
         this.repository = repository;
+        this.teams = teams;
+        this.students = students;
     }
 
     /** Creates a workshop with the next id of the repository. A new workshop has no instructor. */
@@ -52,6 +56,23 @@ final class WorkshopManager {
         WorkshopImpl known = requireKnown(workshop);
         known.setInstructor(instructor);
         LOGGER.info("{} is now taught by {}", known, instructor);
+    }
+
+    /**
+     * Deletes the workshop, and everything that depends on it: its teams are deleted (their students become free),
+     * it leaves the preferences of every student, and it leaves the workshops of its instructor.
+     * No student and no instructor is deleted.
+     */
+    void delete(Integer id) {
+        WorkshopImpl workshop = repository.findWorkshop(id);
+        if (workshop == null) {
+            throw Validation.rejected(new NotFoundException("Unknown workshop: " + id));
+        }
+        teams.deleteTeamsOfWorkshop(workshop);
+        students.removeFromPreferences(workshop);
+        workshop.setInstructor(null);
+        repository.deleteWorkshop(id);
+        LOGGER.info("Workshop deleted: {}", workshop);
     }
 
     /**

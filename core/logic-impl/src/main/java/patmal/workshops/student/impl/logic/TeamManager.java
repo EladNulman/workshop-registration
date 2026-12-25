@@ -20,7 +20,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * The rules about teams: creates them and answers the questions about them. The data is kept in the repository.
+ * The rules about teams: creates them, deletes them and answers the questions about them. The data is kept in the repository.
  * <p>
  * The limits of the system are checked here, when a team is created: the size of a team, and the number of
  * students of one instructor. The limits are settings: they are written in application.properties, not in the code.
@@ -147,6 +147,30 @@ final class TeamManager {
         repository.saveTeam(team);
         LOGGER.info("Team created: {} in {} with the students {}", team, workshop, memberIds);
         return team;
+    }
+
+    /** Deletes the team: its students become free. The id is not used again, since the repository only counts up. */
+    void delete(Integer id) {
+        TeamImpl team = repository.findTeam(id);
+        if (team == null) {
+            throw Validation.rejected(new NotFoundException("Unknown team: " + id));
+        }
+        delete(team);
+    }
+
+    /** A part of deleting a workshop: all of its teams are deleted. */
+    void deleteTeamsOfWorkshop(WorkshopImpl workshop) {
+        for (TeamImpl team : repository.findAllTeams()) { // a copy, so deleting inside the loop is safe
+            if (team.getWorkshop() == workshop) {
+                delete(team);
+            }
+        }
+    }
+
+    private void delete(TeamImpl team) {
+        team.releaseStudents();
+        repository.deleteTeam(team.getId());
+        LOGGER.info("Team deleted: {}", team);
     }
 
     /** The team with this id, or {@code null} when there is no such team. */

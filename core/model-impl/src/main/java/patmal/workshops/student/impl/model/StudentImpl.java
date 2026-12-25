@@ -77,7 +77,12 @@ public class StudentImpl extends PersonImpl implements Student {
         preferredWorkshops.addAll(workshops);
     }
 
-    /** Called only by {@link TeamImpl}, when the student is put into a team. */
+    /** Has no effect when the workshop is not among the preferences. */
+    public void removePreferredWorkshop(WorkshopImpl workshop) {
+        preferredWorkshops.remove(workshop);
+    }
+
+    /** Called only by {@link TeamImpl}: when the student is put into a team, and with null when it is deleted. */
     void setTeam(TeamImpl team) {
         this.team = team;
     }

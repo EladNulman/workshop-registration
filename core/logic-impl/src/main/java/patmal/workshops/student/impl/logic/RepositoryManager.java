@@ -52,6 +52,9 @@ interface RepositoryManager {
 
     List<WorkshopImpl> findAllWorkshops();
 
+    /** Only removes the object; what else must happen (the cascade) is a rule, and is done by the manager. */
+    void deleteWorkshop(Integer id);
+
     // ---------------------------------------------------------------- teams
 
     /** Hands out the id of a new team, like {@link #nextWorkshopId()}. */
@@ -62,4 +65,7 @@ interface RepositoryManager {
     TeamImpl findTeam(Integer id);
 
     List<TeamImpl> findAllTeams();
+
+    /** Only removes the object, like {@link #deleteWorkshop}. */
+    void deleteTeam(Integer id);
 }
