@@ -28,7 +28,7 @@ final class InstructorManager {
         Validation.requireNonNull(id, "instructor id");
         Validation.requireValidEmail(email);
         if (repository.findInstructor(id) != null) {
-            throw Validation.rejected("Instructor already exists: " + id);
+            throw Validation.rejected(new ConflictException("Instructor already exists: " + id));
         }
         InstructorImpl instructor = new InstructorImpl(id, name, email);
         repository.saveInstructor(instructor);
@@ -54,7 +54,7 @@ final class InstructorManager {
         Validation.requireNonNull(instructor, "instructor");
         InstructorImpl known = repository.findInstructor(instructor.getId());
         if (known != instructor) {
-            throw Validation.rejected("Instructor does not belong to this system: " + instructor.getId());
+            throw Validation.rejected(new NotFoundException("Unknown instructor: " + instructor.getId()));
         }
         return known;
     }

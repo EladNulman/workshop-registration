@@ -28,7 +28,7 @@ final class StudentManager {
         Validation.requireNonNull(id, "student id");
         Validation.requireValidEmail(email);
         if (repository.findStudent(id) != null) {
-            throw Validation.rejected("Student already exists: " + id);
+            throw Validation.rejected(new ConflictException("Student already exists: " + id));
         }
         StudentImpl student = new StudentImpl(id, name, email);
         repository.saveStudent(student);

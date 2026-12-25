@@ -62,7 +62,7 @@ final class WorkshopManager {
         Validation.requireNonNull(workshop, "workshop");
         WorkshopImpl known = repository.findWorkshop(workshop.getId());
         if (known != workshop) {
-            throw Validation.rejected("Workshop does not belong to this system: " + workshop.getId());
+            throw Validation.rejected(new NotFoundException("Unknown workshop: " + workshop.getId()));
         }
         return known;
     }

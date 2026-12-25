@@ -90,47 +90,56 @@ final class TeamManager {
      * @param memberIds the ids of the students of the team
      */
     TeamImpl create(String name, WorkshopImpl workshop, List<String> memberIds) {
+        // Step 1 - check everything. Nothing is changed until step 2.
+        // The order of the checks is from the general to the specific: is the request itself fine, does everything
+        // it names exist, does it conflict with the data, and only then - the rules of the system.
         // getTeamName() == null means "a free student", so a team without a name would look like no team at all.
         Validation.requireNonNull(name, "team name");
         Validation.requireNonNull(memberIds, "team members");
+        Set<String> seenIds = new HashSet<>();
+        for (String studentId : memberIds) {
+            Validation.requireNonNull(studentId, "student id");
+            if (!seenIds.add(studentId)) { // add returns false when the id is already in the set
+                throw Validation.rejected(new InvalidRequestException("Student listed twice in the team: " + studentId));
+            }
+        }
+
+        List<StudentImpl> members = new ArrayList<>();
+        for (String studentId : memberIds) {
+            StudentImpl student = repository.findStudent(studentId);
+            if (student == null) {
+                throw Validation.rejected(new NotFoundException("Unknown student: " + studentId));
+            }
+            members.add(student);
+        }
+        for (StudentImpl student : members) {
+            if (!student.isFree()) {
+                throw Validation.rejected(new ConflictException("Student is already in a team: " + student.getId()));
+            }
+        }
 
         // The size of the team. Below the minimum is also the empty team.
-        if (memberIds.size() < minTeamSize) {
-            throw Validation.rejected("Too few students in the team: " + memberIds.size() + ", the minimum is " + minTeamSize);
+        if (members.size() < minTeamSize) {
+            throw Validation.rejected(new RuleViolationException(
+                    "Too few students in the team: " + members.size() + ", the minimum is " + minTeamSize));
         }
-        if (memberIds.size() > maxTeamSize) {
-            throw Validation.rejected("Too many students in the team: " + memberIds.size() + ", the maximum is " + maxTeamSize);
+        if (members.size() > maxTeamSize) {
+            throw Validation.rejected(new RuleViolationException(
+                    "Too many students in the team: " + members.size() + ", the maximum is " + maxTeamSize));
         }
 
         // A team registers only to a workshop that already has an instructor.
         Instructor instructor = workshop.getInstructor();
         if (instructor == null) {
-            throw Validation.rejected("Workshop has no instructor yet: " + workshop.getId());
-        }
-
-        // Step 1 - check every member. Nothing is changed in this loop.
-        List<StudentImpl> members = new ArrayList<>();
-        Set<String> seenIds = new HashSet<>();
-        for (String studentId : memberIds) {
-            if (!seenIds.add(studentId)) { // add returns false when the id is already in the set
-                throw Validation.rejected("Student listed twice in the team: " + studentId);
-            }
-            StudentImpl student = repository.findStudent(studentId);
-            if (student == null) {
-                throw Validation.rejected("Unknown student: " + studentId);
-            }
-            if (!student.isFree()) {
-                throw Validation.rejected("Student is already in a team: " + studentId);
-            }
-            members.add(student);
+            throw Validation.rejected(new RuleViolationException("Workshop has no instructor yet: " + workshop.getId()));
         }
 
         // The students of the instructor, counted over all of the instructor's workshops, with the new team.
         // A student is in one team only, so nobody is counted twice.
         int studentsOfInstructor = getStudentsOfInstructor(instructor).size() + members.size();
         if (studentsOfInstructor > maxStudentsPerInstructor) {
-            throw Validation.rejected("Instructor " + instructor.getId() + " can have at most "
-                    + maxStudentsPerInstructor + " students, and this team would bring them to " + studentsOfInstructor);
+            throw Validation.rejected(new RuleViolationException("Instructor " + instructor.getId() + " can have at most "
+                    + maxStudentsPerInstructor + " students, and this team would bring them to " + studentsOfInstructor));
         }
 
         // Step 2 - everything is valid, so now it is safe to take an id and to change the students.

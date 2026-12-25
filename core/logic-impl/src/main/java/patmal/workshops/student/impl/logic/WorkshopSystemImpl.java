@@ -27,7 +27,8 @@ import java.util.List;
  * Below the managers there is the {@link RepositoryManager}: the only place where the data is stored.
  * The rules that are true for the whole system:
  * <ul>
- *   <li>An invalid request throws {@link IllegalArgumentException}. A request is checked completely before
+ *   <li>An invalid request throws {@link IllegalArgumentException}; its subclass tells the kind of the failure
+ *       (see {@link Validation}). A request is checked completely before
  *       anything is changed, so a rejected request leaves the system exactly as it was.
  *       (One exception, required by the exercise: when a line of an imported CSV file is rejected,
  *       the students of the lines before it stay registered.)</li>

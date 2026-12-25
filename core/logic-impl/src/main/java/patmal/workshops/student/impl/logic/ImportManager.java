@@ -71,14 +71,14 @@ final class ImportManager {
 
             // The first record must be the header. A file without any line fails here too.
             if (!records.hasNext() || !HEADER.equals(records.next().toList())) {
-                throw Validation.rejected("The first line of " + source.getName() + " must be the header id,name,email");
+                throw Validation.rejected(new InvalidRequestException("The first line of the file must be the header id,name,email"));
             }
 
             while (records.hasNext()) {
                 CSVRecord record = records.next();
                 if (record.size() != HEADER.size()) {
-                    throw Validation.rejected("Record " + record.getRecordNumber() + " of " + source.getName()
-                            + " must have " + HEADER.size() + " values but has " + record.size());
+                    throw Validation.rejected(new InvalidRequestException("Record " + record.getRecordNumber()
+                            + " of the file must have " + HEADER.size() + " values but has " + record.size()));
                 }
                 // The same method that createStudent uses, so exactly the same rules apply.
                 // If it rejects the line, its exception stops the import right here.
@@ -90,7 +90,7 @@ final class ImportManager {
             if (e.getCause() instanceof CSVException) {
                 // The file was read, but a line is not valid CSV (for example a quote that is never closed).
                 // That is a rejected line, like any other line with wrong content.
-                throw Validation.rejected("Invalid CSV in " + source.getName() + ": " + e.getCause().getMessage());
+                throw Validation.rejected(new InvalidRequestException("Invalid CSV: " + e.getCause().getMessage()));
             }
             // The file itself could not be read (for example it is not UTF-8 text).
             throw new UncheckedIOException("Cannot read the file " + source, e.getCause());
