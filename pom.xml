@@ -34,13 +34,9 @@
         <workshops.api.version>2.0</workshops.api.version>
         <workshops.tester.version>3.0</workshops.tester.version>
         <!-- Third-party libraries -->
-        <spring.version>6.2.19</spring.version>
-        <jakarta.annotation-api.version>3.0.0</jakarta.annotation-api.version>
-        <log4j.version>2.26.1</log4j.version>
+        <spring-boot.version>3.5.16</spring-boot.version>
         <commons-validator.version>1.11.0</commons-validator.version>
-        <jackson.version>2.22.4</jackson.version>
         <commons-csv.version>1.14.1</commons-csv.version>
-        <junit.version>6.1.3</junit.version>
         <!-- Maven plugins -->
         <maven-compiler-plugin.version>3.15.0</maven-compiler-plugin.version>
         <maven-surefire-plugin.version>3.6.1</maven-surefire-plugin.version>
@@ -84,33 +80,14 @@
             </dependency>
 
             <!--
-                Spring Framework. Like Log4j below, it is a family of jars (spring-core, spring-beans,
-                spring-context, ...) that must all have the same version, so we import its BOM.
-                Spring 6 needs Java 17 or later.
+                The Spring Boot BOM: a pom that only manages versions. It fixes the versions of Spring and of
+                all the libraries around it that work together (Jackson, Log4j, JUnit, Tomcat, ...),
+                so none of them has a version of its own in this project any more.
             -->
             <dependency>
-                <groupId>org.springframework</groupId>
-                <artifactId>spring-framework-bom</artifactId>
-                <version>${spring.version}</version>
-                <type>pom</type>
-                <scope>import</scope>
-            </dependency>
-
-            <!-- The annotations @PostConstruct and @PreDestroy (Spring calls the methods marked with them). -->
-            <dependency>
-                <groupId>jakarta.annotation</groupId>
-                <artifactId>jakarta.annotation-api</artifactId>
-                <version>${jakarta.annotation-api.version}</version>
-            </dependency>
-
-            <!--
-                Logging - Log4j 2. It is a family of jars (log4j-api, log4j-core, ...) that must all have the
-                same version, so we import its BOM: a pom that only manages the versions of that family.
-            -->
-            <dependency>
-                <groupId>org.apache.logging.log4j</groupId>
-                <artifactId>log4j-bom</artifactId>
-                <version>${log4j.version}</version>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-dependencies</artifactId>
+                <version>${spring-boot.version}</version>
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
@@ -122,25 +99,11 @@
                 <version>${commons-validator.version}</version>
             </dependency>
 
-            <!-- JSON export -->
-            <dependency>
-                <groupId>com.fasterxml.jackson.core</groupId>
-                <artifactId>jackson-databind</artifactId>
-                <version>${jackson.version}</version>
-            </dependency>
-
             <!-- CSV import (bonus) -->
             <dependency>
                 <groupId>org.apache.commons</groupId>
                 <artifactId>commons-csv</artifactId>
                 <version>${commons-csv.version}</version>
-            </dependency>
-
-            <!-- Unit tests -->
-            <dependency>
-                <groupId>org.junit.jupiter</groupId>
-                <artifactId>junit-jupiter</artifactId>
-                <version>${junit.version}</version>
             </dependency>
         </dependencies>
     </dependencyManagement>
