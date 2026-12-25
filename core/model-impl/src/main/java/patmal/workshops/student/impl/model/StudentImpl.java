@@ -63,6 +63,7 @@ public class StudentImpl extends PersonImpl implements Student {
     }
 
     /** A new list on every call; empty when the student has no preferences. */
+    @Override
     public List<Integer> getPreferredWorkshopIds() {
         List<Integer> ids = new ArrayList<>();
         for (WorkshopImpl workshop : preferredWorkshops) {

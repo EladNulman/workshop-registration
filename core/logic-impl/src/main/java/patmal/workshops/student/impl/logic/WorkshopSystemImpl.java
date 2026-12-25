@@ -100,16 +100,19 @@ class WorkshopSystemImpl implements WorkshopSystem {
         return teams.create(name, knownWorkshop, members);
     }
 
+    @Override
     public Student updateStudentPreferences(String studentId, List<Integer> workshopIds) {
         return students.updatePreferences(studentId, workshopIds);
     }
 
-    // ---------------------------------------------------------------- deleting
+    // ---------------------------------------------------------------- deleting (new in API 3.0)
 
+    @Override
     public void deleteWorkshop(Integer id) {
         workshops.delete(id);
     }
 
+    @Override
     public void deleteTeam(Integer id) {
         teams.delete(id);
     }
@@ -172,6 +175,7 @@ class WorkshopSystemImpl implements WorkshopSystem {
         return teams.getStudentsOfWorkshop(workshops.get(workshopId));
     }
 
+    @Override
     public List<Student> getStudentsInterestedInWorkshop(Integer workshopId) {
         return students.getInterestedIn(workshopId);
     }

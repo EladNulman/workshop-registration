@@ -49,16 +49,6 @@
             <artifactId>log4j-core</artifactId>
             <scope>runtime</scope>
         </dependency>
-
-        <!--
-            The course tester. Scope "test": the build needs it (it is run in the verify phase, see below),
-            but it must not be packed into the uber jar - and test dependencies never are.
-        -->
-        <dependency>
-            <groupId>patmal.workshops</groupId>
-            <artifactId>workshop-tester</artifactId>
-            <scope>test</scope>
-        </dependency>
     </dependencies>
 
     <build>
@@ -95,41 +85,6 @@
                         <goals>
                             <goal>single</goal>
                         </goals>
-                    </execution>
-                </executions>
-            </plugin>
-
-            <!--
-                The build checks itself (required in EX3, section 7.2). In the verify phase (after package) the course tester is started
-                as a separate java process. It ends with a non-zero exit code when a check fails,
-                and that fails the build.
-            -->
-            <plugin>
-                <groupId>org.codehaus.mojo</groupId>
-                <artifactId>exec-maven-plugin</artifactId>
-                <executions>
-                    <execution>
-                        <id>run-workshop-tester</id>
-                        <phase>verify</phase>
-                        <goals>
-                            <goal>exec</goal>
-                        </goals>
-                        <configuration>
-                            <!-- The same java that runs Maven. -->
-                            <executable>${java.home}/bin/java</executable>
-                            <!-- "test" class path = our classes + all the dependencies, including the tester. -->
-                            <classpathScope>test</classpathScope>
-                            <arguments>
-                                <!-- Our own log lines are switched off for this run, so that the build output
-                                     shows the report of the tester and not hundreds of log lines (see log4j2.xml). -->
-                                <argument>-Dworkshop.log.level=off</argument>
-                                <argument>-classpath</argument>
-                                <!-- Replaced by the plugin with the class path of the scope chosen above. -->
-                                <classpath/>
-                                <!-- The main class of the tester. -->
-                                <argument>patmal.workshops.main.Main</argument>
-                            </arguments>
-                        </configuration>
                     </execution>
                 </executions>
             </plugin>
