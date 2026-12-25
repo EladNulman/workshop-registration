@@ -43,11 +43,36 @@ final class Validation {
         }
     }
 
+    /** The id of an instructor or a student: 1 to 50 letters, digits, - and _. */
+    static void requireValidPersonId(String id, String what) {
+        requireNonNull(id, what);
+        if (!id.matches(Limits.PERSON_ID_PATTERN)) {
+            throw rejected(new InvalidRequestException(what + " must be 1 to 50 letters, digits, - or _"));
+        }
+    }
+
+    /** A name (of a person, a workshop or a team) is required, not blank, and not too long. */
+    static void requireValidName(String name, String what) {
+        requireNonNull(name, what);
+        if (name.isBlank()) {
+            throw rejected(new InvalidRequestException(what + " must not be blank"));
+        }
+        requireMaxLength(name, Limits.MAX_NAME_LENGTH, what);
+    }
+
+    /** @param value may be {@code null} (an optional value that was not given) */
+    static void requireMaxLength(String value, int maxLength, String what) {
+        if (value != null && value.length() > maxLength) {
+            throw rejected(new InvalidRequestException(what + " must have at most " + maxLength + " characters"));
+        }
+    }
+
     /**
      * An instructor or a student cannot be created with an invalid e-mail address.
      * The decision what is a valid address is left to the library; it also answers "not valid" for {@code null}.
      */
     static void requireValidEmail(String email) {
+        requireMaxLength(email, Limits.MAX_EMAIL_LENGTH, "e-mail address");
         if (!EMAIL_VALIDATOR.isValid(email)) {
             throw rejected(new InvalidRequestException("Invalid e-mail address: " + email));
         }

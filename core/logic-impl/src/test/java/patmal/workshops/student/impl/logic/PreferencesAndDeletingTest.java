@@ -108,4 +108,20 @@ class PreferencesAndDeletingTest {
     }
 
     // ------------------------------------------------------------ the kinds of the failures
+
+    @Test
+    void everyFailureTellsItsKind() {
+        system.createStudent("s3", "Carol Dayan", "carol@students.edu");
+        Workshop mobile = system.createWorkshop("Mobile Apps", null);
+
+        assertThrows(InvalidRequestException.class, () -> system.createStudent("bad id", "Zed", "z@univ.edu"));
+        assertThrows(InvalidRequestException.class, () -> system.createStudent("s9", " ", "z@univ.edu"));
+        assertThrows(InvalidRequestException.class, () -> system.createStudent("s9", "Zed", "not-an-email"));
+        assertThrows(InvalidRequestException.class, () -> system.createTeam("T", java, List.of("s3", "s3")));
+        assertThrows(NotFoundException.class, () -> system.createTeam("T", java, List.of("nobody")));
+        assertThrows(ConflictException.class, () -> system.createStudent("s1", "Zed", "z@univ.edu"));
+        assertThrows(ConflictException.class, () -> system.createTeam("T", java, List.of("s3", "s1")));
+        assertThrows(RuleViolationException.class, () -> system.createTeam("T", java, List.of()));
+        assertThrows(RuleViolationException.class, () -> system.createTeam("T", mobile, List.of("s3")));
+    }
 }

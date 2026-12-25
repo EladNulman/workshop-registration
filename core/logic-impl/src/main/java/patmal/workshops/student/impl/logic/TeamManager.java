@@ -93,8 +93,7 @@ final class TeamManager {
         // Step 1 - check everything. Nothing is changed until step 2.
         // The order of the checks is from the general to the specific: is the request itself fine, does everything
         // it names exist, does it conflict with the data, and only then - the rules of the system.
-        // getTeamName() == null means "a free student", so a team without a name would look like no team at all.
-        Validation.requireNonNull(name, "team name");
+        Validation.requireValidName(name, "team name");
         Validation.requireNonNull(memberIds, "team members");
         Set<String> seenIds = new HashSet<>();
         for (String studentId : memberIds) {

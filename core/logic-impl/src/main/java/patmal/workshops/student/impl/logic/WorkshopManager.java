@@ -30,6 +30,8 @@ final class WorkshopManager {
 
     /** Creates a workshop with the next id of the repository. A new workshop has no instructor. */
     WorkshopImpl create(String name, String description) {
+        Validation.requireValidName(name, "workshop name");
+        Validation.requireMaxLength(description, Limits.MAX_DESCRIPTION_LENGTH, "workshop description");
         WorkshopImpl workshop = new WorkshopImpl(repository.nextWorkshopId(), name, description);
         repository.saveWorkshop(workshop);
         LOGGER.info("Workshop created: {}", workshop);
