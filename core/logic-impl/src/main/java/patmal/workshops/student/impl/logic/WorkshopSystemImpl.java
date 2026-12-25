@@ -100,6 +100,10 @@ class WorkshopSystemImpl implements WorkshopSystem {
         return teams.create(name, knownWorkshop, members);
     }
 
+    public Student updateStudentPreferences(String studentId, List<Integer> workshopIds) {
+        return students.updatePreferences(studentId, workshopIds);
+    }
+
     // ---------------------------------------------------------------- querying
 
     @Override
@@ -156,6 +160,10 @@ class WorkshopSystemImpl implements WorkshopSystem {
     @Override
     public List<Student> getStudentsOfWorkshop(Integer workshopId) {
         return teams.getStudentsOfWorkshop(workshops.get(workshopId));
+    }
+
+    public List<Student> getStudentsInterestedInWorkshop(Integer workshopId) {
+        return students.getInterestedIn(workshopId);
     }
 
     // ---------------------------------------------------------------- files (new in API 2.0)
