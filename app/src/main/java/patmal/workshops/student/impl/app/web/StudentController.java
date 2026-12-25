@@ -3,6 +3,7 @@ package patmal.workshops.student.impl.app.web;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -10,7 +11,9 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 import patmal.workshops.api.logic.WorkshopSystem;
 import patmal.workshops.api.model.Student;
 import patmal.workshops.student.impl.app.dto.DtoMapper;
@@ -19,6 +22,9 @@ import patmal.workshops.student.impl.app.dto.PersonCreateRequest;
 import patmal.workshops.student.impl.app.dto.PreferencesUpdateRequest;
 import patmal.workshops.student.impl.app.dto.StudentResponse;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -68,6 +74,23 @@ class StudentController {
     StudentResponse updatePreferences(@PathVariable String id, @Valid @RequestBody PreferencesUpdateRequest request) {
         synchronized (system) {
             return mapper.toResponse(system.updateStudentPreferences(id, request.workshopIds()));
+        }
+    }
+
+    /**
+     * Bonus. The import of the Java API reads a file from the disk, so the uploaded file is first copied to a
+     * temporary one, which is deleted at the end - also when the import is rejected.
+     */
+    @PostMapping(path = "/import", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    List<StudentResponse> importStudents(@RequestPart("file") MultipartFile file) throws IOException {
+        Path uploaded = Files.createTempFile("students", ".csv");
+        try {
+            file.transferTo(uploaded);
+            synchronized (system) {
+                return mapper.toResponses(system.importStudentDataFromFile(uploaded.toFile()));
+            }
+        } finally {
+            Files.deleteIfExists(uploaded);
         }
     }
 }
