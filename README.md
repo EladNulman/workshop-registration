@@ -1,8 +1,8 @@
-# Workshop Registration System - EX3: Spring Evolution
+# Workshop Registration System - EX4, Part I: Spring Boot Evolution
 
-The workshop registration system of EX2, built by the Spring container (Spring Framework 6, Spring core only).
-The objects of the system are no longer created with `new` and connected by hand: they are beans, and the
-container creates them, connects them with dependency injection and gives them their settings.
+The workshop registration system of EX3 as a server: it keeps running, and other programs talk to it over HTTP
+with a REST API (Spring Boot 3.5). The data is kept in memory, so it is lost when the server stops;
+the database comes in Part II.
 
 ## Requirements
 
@@ -15,138 +15,136 @@ container creates them, connects them with dependency injection and gives them t
 root                  aggregator + top parent (this folder)
 |-- core              aggregator + parent of the implementation modules
 |   |-- model-impl    implementation of the model interfaces (plain objects, not beans)
-|   `-- logic-impl    implementation of WorkshopSystem, the Spring configuration, the settings and the bridge
-|-- app               the command line application; builds the uber jar workshop-cli.jar
-`-- libs              the jars we received from the course
+|   `-- logic-impl    the facade, the managers and the repository - the rules, with no HTTP in them
+|-- app               the Spring Boot server; builds the executable jar workshop-server.jar
+|-- client            a small Java program that talks to the server over HTTP; builds workshop-client.jar
+|-- libs              the jars we received from the course
+|-- postman           a Postman collection that walks through the whole API
+`-- openapi.yaml      the REST contract we received from the course
 ```
-
-## How the system is built
-
-The logic (`core/logic-impl`, package `patmal.workshops.student.impl.logic`) is organized in three layers:
-
-```
-WorkshopSystemImpl (facade)        only passes every call to the right manager
-        |
-   managers                        InstructorManager, StudentManager, WorkshopManager, TeamManager,
-        |                          ExportManager (JSON), ImportManager (CSV) - they hold the rules
-        |
-   RepositoryManager               the only one that stores and finds the data, and hands out the ids
-   (InMemoryRepositoryManager)     of the workshops and the teams; today it keeps the data in maps
-```
-
-- The facade, the managers and the repository are beans (`@Component`, `@Repository`). Each one receives what
-  it needs as constructor parameters (`@Autowired`); nothing creates them with `new`.
-- `WorkshopSystemConfig` is the configuration class: `@ComponentScan` of the logic package, and
-  `@PropertySource` of `application.properties`.
-- The settings are in `core/logic-impl/src/main/resources/application.properties`. `TeamManager` receives them
-  with `@Value` and checks them in a `@PostConstruct` method: settings that make no sense (for example a minimum
-  larger than the maximum) stop the container from starting.
-- `patmal.workshops.student.impl.WorkshopSystemFactory` is the bridge for code that does not use Spring
-  (the course tester): `WorkshopSystemFactory.create()` starts a new container and returns its `WorkshopSystem`,
-  so every call gives a new, empty, independent system.
-- `Main` (in `app`) starts the container itself, takes the `WorkshopSystem` bean from it, and closes the
-  container at the end (try-with-resources).
-
-## Settings
-
-| Key                      | Value | Meaning                                                              |
-|--------------------------|-------|----------------------------------------------------------------------|
-| `team.min-students`      | 1     | the fewest students in a team                                        |
-| `team.max-students`      | 3     | the most students in a team                                          |
-| `instructor.max-students`| 5     | the most students of one instructor, over all of their workshops     |
-
-A team can also register only to a workshop that already has an instructor - that is a fixed rule, not a setting.
 
 ## One-time setup: install the course jars into the local repository
 
-The course jars (the two API jars and the tester) are not on Maven Central, so Maven cannot download them.
-They have to be copied into the local repository (the `.m2` folder) once on every computer,
-with the `install:install-file` goal.
-
-Run these commands in the root folder of the project (the folder of this file):
+The two API jars are not on Maven Central, so they are copied into the local repository (the `.m2` folder) once on
+every computer. Run in the root folder of the project:
 
 ```
-mvn install:install-file "-Dfile=libs/model-2.0.jar" "-DgroupId=patmal.workshops" "-DartifactId=model" "-Dversion=2.0" "-Dpackaging=jar" "-DgeneratePom=true"
+mvn install:install-file "-Dfile=libs/model-3.0.jar" "-DgroupId=patmal.workshops" "-DartifactId=model" "-Dversion=3.0" "-Dpackaging=jar" "-DgeneratePom=true"
 
-mvn install:install-file "-Dfile=libs/logic-2.0.jar" "-DgroupId=patmal.workshops" "-DartifactId=logic" "-Dversion=2.0" "-Dpackaging=jar" "-DgeneratePom=true"
-
-mvn install:install-file "-Dfile=libs/workshop-tester-3.0.jar" "-DgroupId=patmal.workshops" "-DartifactId=workshop-tester" "-Dversion=3.0" "-Dpackaging=jar" "-DgeneratePom=true"
+mvn install:install-file "-Dfile=libs/logic-3.0.jar" "-DgroupId=patmal.workshops" "-DartifactId=logic" "-Dversion=3.0" "-Dpackaging=jar" "-DgeneratePom=true"
 ```
 
-Notes:
-
-- The quotes are there so that the same commands work in cmd, PowerShell and bash.
-- `-DgeneratePom=true` is needed. The jars carry the pom they were built with inside them
-  (`META-INF/maven/...`), and without this flag `install-file` installs that pom. It points to a parent
-  (`patmal.workshops:workshops-aggregator`) that does not exist on our computers, and the build then fails
-  with "Could not find artifact patmal.workshops:workshops-aggregator". With the flag, Maven writes a
-  minimal pom instead: only the groupId, artifactId and version.
-- A minimal pom has no dependencies, so Maven knows nothing about what the jars depend on.
-  This is why a module that uses `logic` declares `model` as well.
+`-DgeneratePom=true` is needed: the pom inside the jars points to a parent that does not exist on our computers.
+The tester does not have to be installed.
 
 ## Build
-
-In the root folder:
 
 ```
 mvn clean install
 ```
 
-This compiles all the modules in the right order, runs the unit tests, builds the uber jar
-`app/target/workshop-cli.jar` (one jar with the application, our modules and all their dependencies)
-and finally runs the course tester.
-
-The tester is part of the build: it runs in the `verify` phase of the `app` module, and the build fails
-unless it ends with `RESULT: ALL OK`.
+This runs the unit tests and builds `app/target/workshop-server.jar`. One of the tests (`CourseTesterTest`) starts the
+server on a free port and runs the course tester against it, so a build that succeeds also passed the tester.
 
 ## Run
 
 ```
-java -jar app/target/workshop-cli.jar
+java -jar app/target/workshop-server.jar
 ```
 
-The application starts the Spring container, fills the system with demo data and writes `instructors.json`,
-`students.json` and `teams.json` into the current folder. The demo students are imported from a CSV file.
-Without arguments it is the `students.csv` that is packed inside the jar; another file can be given as a
-program argument:
+The server listens on port 8080. With the server running, in another terminal:
 
 ```
-java -jar app/target/workshop-cli.jar app/src/main/resources/students.csv
+java -jar libs/workshop-tester-4.0.jar http://localhost:8080     the tester; must end with RESULT: ALL OK
+java -jar client/target/workshop-client.jar                      the Java client: performs a scenario and prints it
 ```
 
-The log lines on the console are configured in `app/src/main/resources/log4j2.xml`. Besides the lines of the
-system, the log shows the container at work: the beans being created and connected, the settings being read
-from `application.properties`, and at the end the container closing.
+For Postman, import `postman/workshop-server.postman_collection.json` and use "Run collection", or send the requests
+one by one, in order. The last request (the CSV import) needs a file: choose `postman/students.csv` in its Body tab.
 
-## Running the tester by hand
-
-The uber jar holds our implementation and the API classes, so the tester needs nothing else:
+## How a request is handled
 
 ```
-java -cp "libs/workshop-tester-3.0.jar;app/target/workshop-cli.jar" patmal.workshops.main.Main
+HTTP request
+   |
+controller      app, package ...app.web    only HTTP: DTO in, call the system, DTO out
+   |
+facade, managers    logic-impl             the rules, and the cascades of the deletes
+   |
+repository      logic-impl                 the only one that holds data (in memory)
 ```
 
-On Linux / macOS use `:` instead of `;`. The result must be `RESULT: ALL OK`.
-The tester gets a new system from the bridge for every flow, so the log shows a container starting for each one.
+- **DTOs** (`...app.dto`): the model objects point at each other in circles, so they are never written to an answer.
+  `DtoMapper` converts them to DTOs, in which objects refer to each other by id.
+- **Validation**: the annotations on the request DTOs check the form of a request. The logic checks the same limits
+  again (`Limits`, `Validation`), because the lines of an imported CSV file do not pass through a DTO.
+- **Errors**: the logic throws an exception that tells the kind of the failure, and `ApiExceptionHandler` is the one
+  place that turns it into an answer (`application/problem+json`). All four are subclasses of
+  `IllegalArgumentException`, as the Java API requires.
 
-## Bonus: changing a setting from the command line
+  | Exception                 | Status | For example                                         |
+  |---------------------------|--------|-----------------------------------------------------|
+  | `InvalidRequestException` | 400    | an invalid e-mail, the same id twice in a list      |
+  | `NotFoundException`       | 404    | an unknown id, in the path or in the body           |
+  | `ConflictException`       | 409    | an id that is taken, a student already in a team    |
+  | `RuleViolationException`  | 422    | a team of 4, a workshop without an instructor       |
+
+  When a request to create a team is wrong in more than one way, the checks run in this order: 400, 404, 409, 422.
+- **Concurrency**: the server handles requests on several threads. Every method of the facade is `synchronized`, and
+  a controller that needs several steps (find, change, convert to a DTO) does them in `synchronized (system)` - the
+  same lock. So the operations run one at a time, and an answer never mixes two states of the data.
+- **Paging**: the parameters `page`, `size` and `sort` are ignored in Part I, and every list is one page.
+
+## Changed since EX3
+
+- The instructor of a workshop cannot be replaced any more (409). Until EX3 the workshop moved to the new instructor.
+- Ids, names and descriptions are now limited, as the contract says.
+- `application.properties` moved from `logic-impl` to `app`. The bridge (`WorkshopSystemFactory`) still works: without
+  the file, the defaults in the `@Value` expressions are used.
+- The command line program is replaced by the server.
+
+## Configuration
+
+The settings are in `app/src/main/resources/application.properties`: the port, the limits of EX3
+(`team.min-students`, `team.max-students`, `instructor.max-students`), strict JSON, and Actuator.
+
+The command line beats the file. With this, a team of 3 students is answered with 422:
 
 ```
-java "-Dteam.max-students=2" -jar app/target/workshop-cli.jar
+java -jar app/target/workshop-server.jar --team.max-students=2
 ```
 
-The demo team Beta has 3 students, so now it is rejected ("Too many students in the team: 3, the maximum is 2"), and no
-file was changed.
+The `dev` profile adds `application-dev.properties` on top of the file: debug log lines for every request, and a report
+every 10 seconds instead of 30.
 
-Why this works: `@Value` does not read `application.properties` directly. It asks the environment of the
-container, and the environment is a list of property sources that are searched in order. The Java system
-properties (the `-D` options of the `java` command) are one of the first sources in that list, and the file
-that `@PropertySource` loads is added after them. So the same key found in both places is taken from the
-system properties, and the file only serves as the default. The log shows where every setting was found:
-`Found key 'team.max-students' in PropertySource 'systemProperties'`.
-(The `-D` options must come before `-jar`: everything after the jar name is passed to the program as arguments.)
+```
+java -jar app/target/workshop-server.jar --spring.profiles.active=dev
+```
 
-## Bonus: the container closes
+The difference is seen in the log: send any request, and lines of level `DEBUG` appear only with the profile.
 
-The in-memory repository has a `@PreDestroy` method. When `Main` closes the container, the last line of the
-log tells how many students, teams and workshops the system held.
+## Actuator
+
+Only `health`, `info` and `metrics` are exposed:
+
+- `/actuator/health` - `{"status":"UP"}`
+- `/actuator/info` - the name and the version. Maven writes the version of the project into
+  `application.properties` during the build (`@project.version@`).
+- `/actuator/metrics/http.server.requests` - `COUNT` is the number of requests that were handled.
+
+## Bonus tasks
+
+- **Scheduled report**: `ReportJob` writes the numbers of the system to the log every 30 seconds.
+- **CSV import**: `POST /api/students/import`.
+- **Generated documentation**: with the server running, http://localhost:8080/swagger-ui.html is the interactive page
+  and http://localhost:8080/v3/api-docs is the description itself, generated by springdoc from the code.
+
+  Differences between the generated description and the contract (`openapi.yaml`):
+  1. The generated one knows only the successful answers, and lists even the creating requests as 200. The contract
+     lists 201 with the `Location` header, and the errors 400, 404, 409 and 422. The status of a created object is
+     chosen inside the method, and the errors are created in `ApiExceptionHandler`, so the signatures of the
+     controllers do not show them.
+  2. In the answers of the generated one no field is required or nullable, while the contract says that
+     `teamId` of a student is always there and may be `null`. A Java type does not say if a value can be null.
+  3. The generated one does not have the parameters `page`, `size` and `sort`, because in Part I the controllers do not
+     read them.
