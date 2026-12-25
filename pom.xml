@@ -15,10 +15,11 @@
     <version>1.0-SNAPSHOT</version>
     <packaging>pom</packaging>
 
-    <!-- Aggregation: Maven works out the build order by itself (model-impl, logic-impl, app). -->
+    <!-- Aggregation: Maven works out the build order by itself (model-impl, logic-impl, app, client). -->
     <modules>
         <module>core</module>
         <module>app</module>
+        <module>client</module>
     </modules>
 
     <properties>
