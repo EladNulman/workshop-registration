@@ -17,7 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * The rules of EX3, checked in createTeam, with the settings of application.properties:
+ * The rules of EX3, checked in createTeam, with the default settings:
  * 1 to 3 students in a team, at most 5 students per instructor, and a team needs a workshop with an instructor.
  */
 class TeamRulesTest {

@@ -11,7 +11,7 @@
         <version>1.0-SNAPSHOT</version>
     </parent>
 
-    <!-- LOGIC-IMPL - the implementation of WorkshopSystem, and the new features of this exercise. -->
+    <!-- LOGIC-IMPL - the implementation of WorkshopSystem: the facade, the managers and the repository. -->
     <artifactId>logic-impl</artifactId>
 
     <!-- No version is written below: all of them come from dependencyManagement in root. -->
@@ -45,7 +45,7 @@
 
         <!--
             Logging: only the Log4j API. The code here just asks for a logger and writes to it.
-            The engine that really writes the lines (log4j-core) and its configuration file
+            The engine that really writes the lines (log4j-core) and its configuration
             are chosen by the application, in the app module.
         -->
         <dependency>
@@ -68,8 +68,8 @@
             <artifactId>commons-validator</artifactId>
             <!--
                 commons-validator brings commons-logging, and Spring brings spring-jcl. Both jars hold classes with
-                the same names (org.apache.commons.logging.LogFactory, Log, ...), and in the uber jar only one copy
-                of a class can exist. So commons-logging is left out, and spring-jcl answers the few calls
+                the same names (org.apache.commons.logging.LogFactory, Log, ...), and which copy is used would depend on the order
+                of the class path. So commons-logging is left out, and spring-jcl answers the few calls
                 (LogFactory.getLog) that commons-validator makes. Like the rest of the logs, they go to Log4j 2.
             -->
             <exclusions>

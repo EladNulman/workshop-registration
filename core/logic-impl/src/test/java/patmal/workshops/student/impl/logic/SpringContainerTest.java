@@ -4,9 +4,10 @@ import org.junit.jupiter.api.Test;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 import patmal.workshops.api.logic.WorkshopSystem;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
 /** How the Spring container builds the system from {@link WorkshopSystemConfig}. */
@@ -49,12 +50,12 @@ class SpringContainerTest {
     }
 
     @Test
-    void theSettingsAreReadFromApplicationProperties() {
+    void theLogicWorksWithoutASettingsFile() {
         try (AnnotationConfigApplicationContext context = new AnnotationConfigApplicationContext(WorkshopSystemConfig.class)) {
-            // @PropertySource loaded the file into the environment of the container, where @Value finds the keys.
-            assertEquals("1", context.getEnvironment().getProperty("team.min-students"));
-            assertEquals("3", context.getEnvironment().getProperty("team.max-students"));
-            assertEquals("5", context.getEnvironment().getProperty("instructor.max-students"));
+            // application.properties is in the app module. Here there is none, so the defaults of @Value are used
+            // (what they are is checked in TeamRulesTest).
+            assertNull(context.getEnvironment().getProperty("team.max-students"));
+            assertNotNull(context.getBean(TeamManager.class));
         }
     }
 }

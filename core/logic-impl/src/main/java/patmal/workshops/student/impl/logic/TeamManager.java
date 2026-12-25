@@ -23,7 +23,8 @@ import java.util.Set;
  * The rules about teams: creates them, deletes them and answers the questions about them. The data is kept in the repository.
  * <p>
  * The limits of the system are checked here, when a team is created: the size of a team, and the number of
- * students of one instructor. The limits are settings: they are written in application.properties, not in the code.
+ * students of one instructor. The limits are settings: the server reads them from application.properties of the
+ * app module, and without that file (the bridge) the defaults of the {@code @Value} expressions are used.
  */
 @Component
 final class TeamManager {
@@ -39,7 +40,8 @@ final class TeamManager {
 
     /**
      * The container calls this constructor. It passes in the repository bean, and for every {@code @Value} it
-     * looks up the key in its environment: first the Java system properties (-D), then application.properties.
+     * looks up the key in its environment: in the server that is first the command line (--key=value), then the
+     * Java system properties (-D), then application.properties of the app module.
      * {@code ${key:default}} means: the value of the key, or the default when the key is missing.
      * The text value is converted to int by the container.
      */

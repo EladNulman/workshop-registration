@@ -27,6 +27,9 @@
         <maven.compiler.source>${java.version}</maven.compiler.source>
         <maven.compiler.target>${java.version}</maven.compiler.target>
         <maven.compiler.release>${java.version}</maven.compiler.release>
+        <!-- Keeps the names of the method parameters in the class files. Spring needs them: a parameter
+             "@PathVariable Integer id" is matched to {id} of the path by its name. -->
+        <maven.compiler.parameters>true</maven.compiler.parameters>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 
         <!-- Every version in the project is written here, exactly once. -->
@@ -101,17 +104,6 @@
         </dependencies>
     </dependencyManagement>
 
-    <!--
-        Unlike dependencyManagement, <dependencies> in a parent IS inherited: every module gets it.
-        The model interfaces are used by all our modules, so they are declared once, here.
-    -->
-    <dependencies>
-        <dependency>
-            <groupId>patmal.workshops</groupId>
-            <artifactId>model</artifactId>
-        </dependency>
-    </dependencies>
-
     <build>
         <!-- The same idea for plugins: the version is fixed here, the plugin is used where it is needed. -->
         <pluginManagement>
@@ -130,6 +122,12 @@
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-assembly-plugin</artifactId>
                     <version>${maven-assembly-plugin.version}</version>
+                </plugin>
+                <!-- The plugin has the version of Spring Boot itself (a BOM manages dependencies, not plugins). -->
+                <plugin>
+                    <groupId>org.springframework.boot</groupId>
+                    <artifactId>spring-boot-maven-plugin</artifactId>
+                    <version>${spring-boot.version}</version>
                 </plugin>
             </plugins>
         </pluginManagement>

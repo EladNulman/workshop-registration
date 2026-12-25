@@ -14,10 +14,10 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * The settings of application.properties must make sense, or the container does not start.
+ * The settings must make sense, or the container does not start.
  * <p>
  * A test changes a setting with a Java system property: in the environment of the container it wins over
- * the file (exactly like {@code java -Dteam.max-students=2 -jar ...}). The property is removed at the end of the test.
+ * the default of the {@code @Value} expression. The property is removed at the end of the test.
  */
 class TeamSettingsTest {
 
@@ -49,7 +49,7 @@ class TeamSettingsTest {
 
     /** Bonus: a system property changes a setting without touching any file. */
     @Test
-    void systemPropertyWinsOverTheFile() {
+    void systemPropertyWinsOverTheDefault() {
         System.setProperty("team.max-students", "2");
         try (AnnotationConfigApplicationContext context = new AnnotationConfigApplicationContext(WorkshopSystemConfig.class)) {
             WorkshopSystem system = context.getBean(WorkshopSystem.class);
@@ -59,7 +59,7 @@ class TeamSettingsTest {
             system.createStudent("s2", "Bob Friedman", "bob@students.edu");
             system.createStudent("s3", "Carol Dayan", "carol@students.edu");
 
-            // The file says 3, the system property says 2 - and the system property wins.
+            // The default is 3, the system property says 2 - and the system property wins.
             assertThrows(IllegalArgumentException.class, () -> system.createTeam("Alpha", java, List.of("s1", "s2", "s3")));
             assertEquals(2, system.createTeam("Alpha", java, List.of("s1", "s2")).getStudents().size());
         } finally {

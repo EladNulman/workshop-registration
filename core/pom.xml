@@ -24,11 +24,16 @@
     </modules>
 
     <!--
-        What both implementation modules need: both have unit tests, so JUnit is declared once here.
-        Scope "test": available only when compiling and running the tests, never packed into a jar.
-        The version comes from dependencyManagement in root.
+        Unlike dependencyManagement, <dependencies> in a parent IS inherited: both implementation modules get these.
+        Both use the model interfaces of the API, and both have unit tests, so they are declared once here.
+        JUnit has the scope "test": available only when compiling and running the tests, never packed into a jar.
+        The versions come from dependencyManagement in root.
     -->
     <dependencies>
+        <dependency>
+            <groupId>patmal.workshops</groupId>
+            <artifactId>model</artifactId>
+        </dependency>
         <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter</artifactId>
